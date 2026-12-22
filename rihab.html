@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090818">
+<title>✦ لِريحاب ✦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@500;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   1) DESIGN TOKENS
+   ========================================================= */
+:root{
+  --bg:#090818; --bg2:#1b1040; --plum:#2a1450;
+  --gold:#f2c879; --gold2:#ffe9b8; --rose:#f4a6b8;
+  --ink:#f7f0e8; --mute:#bdb4cf;
+  --glass:rgba(255,255,255,.07); --line:rgba(255,255,255,.15);
+  --r:22px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Tajawal',system-ui,sans-serif;color:var(--ink);line-height:1.9;
+  background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg) 62%) fixed;
+  min-height:100dvh;overflow-x:hidden;
+}
+body.lock{overflow:hidden}
+button{font:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* =========================================================
+   2) LAYERS: sky / fx / grain
+   ========================================================= */
+#sky,#fx{position:fixed;inset:0;width:100%;height:100%}
+#sky{z-index:0}
+#fx{z-index:70;pointer-events:none}
+.grain{
+  position:fixed;inset:0;z-index:75;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* =========================================================
+   3) FULL SCREENS: gate + countdown
+   ========================================================= */
+.screen{
+  position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2.2rem;padding:24px;text-align:center;transition:opacity 1.1s ease,visibility 1.1s;
+  background:radial-gradient(700px 500px at 50% 45%,rgba(120,70,200,.18),transparent 70%);
+}
+.screen.off{opacity:0;visibility:hidden;pointer-events:none}
+.gate-spark{width:1px;height:70px;background:linear-gradient(transparent,var(--gold));box-shadow:0 0 14px var(--gold);animation:grow 2s var(--ease) both}
+@keyframes grow{from{height:0;opacity:0}}
+.gate-line{
+  font-family:'Amiri',serif;font-size:clamp(1.6rem,6.4vw,2.8rem);line-height:1.7;
+  text-shadow:0 0 28px rgba(242,200,121,.55);animation:fadeUp 2.2s .9s var(--ease) both;
+}
+.gate-line em{font-style:normal;color:var(--gold2)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);filter:blur(8px)}}
+.btn{
+  font-family:'Reem Kufi',sans-serif;font-size:1.15rem;color:#2a1a05;border:0;border-radius:999px;cursor:pointer;
+  padding:.85em 2.6em;background:linear-gradient(135deg,#ffe9b8,#f2c879 55%,#e6a95a);
+  box-shadow:0 10px 40px rgba(242,200,121,.28);animation:pulse 2.6s infinite,fadeUp 1.6s 2.2s var(--ease) both;
+  transition:transform .25s;
+}
+.btn:active{transform:scale(.95)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,200,121,.55),0 10px 40px rgba(242,200,121,.28)}70%,100%{box-shadow:0 0 0 24px rgba(242,200,121,0),0 10px 40px rgba(242,200,121,.28)}}
+
+#cdLabel{font-family:'Amiri',serif;font-size:clamp(1.3rem,5vw,2rem);color:var(--gold2);max-width:20em}
+.cd{display:flex;gap:12px;direction:rtl;flex-wrap:wrap;justify-content:center}
+.cd div{
+  min-width:74px;padding:14px 10px;border-radius:18px;background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.cd b{display:block;font-family:'Reem Kufi',sans-serif;font-size:clamp(1.8rem,8vw,2.8rem);font-weight:700;line-height:1.2;color:var(--gold2)}
+.cd b.pop{animation:pop .45s var(--ease)}
+@keyframes pop{from{transform:translateY(-8px) scale(1.12);opacity:.4}}
+.cd small{color:var(--mute);font-size:.85rem}
+.cd-foot{color:var(--mute);font-size:.95rem}
+
+/* =========================================================
+   4) MAIN JOURNEY
+   ========================================================= */
+main{position:relative;z-index:2;animation:mainIn 1.6s ease both}
+@keyframes mainIn{from{opacity:0}}
+.blk{padding:11vh 20px;max-width:920px;margin:0 auto}
+h2.sec{
+  font-family:'Amiri',serif;font-size:clamp(1.9rem,7vw,3.2rem);text-align:center;line-height:1.5;
+  background:linear-gradient(120deg,var(--gold2),var(--gold) 45%,var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lead{text-align:center;color:var(--mute);margin-top:.6rem;font-size:1.05rem}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* HERO */
+#hero{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;position:relative}
+#hero h1{
+  font-family:'Amiri',serif;font-weight:700;font-size:clamp(1.9rem,7.2vw,4.2rem);line-height:1.4;max-width:16em;
+  direction:ltr;
+}
+.w{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(20px) scale(.96);transition:all 1.2s var(--ease) calc(var(--i)*.22s)}
+.w.g{color:var(--gold2);text-shadow:0 0 34px rgba(242,200,121,.6)}
+#hero.show .w{opacity:1;filter:none;transform:none}
+.hero-name{
+  font-family:'Aref Ruqaa',serif;font-size:clamp(3.2rem,14vw,7.5rem);line-height:1.3;margin-top:.4rem;
+  background:linear-gradient(120deg,#fff,var(--gold) 50%,var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent;
+  opacity:0;transform:scale(.9);transition:all 1.6s var(--ease) 1.8s;filter:drop-shadow(0 0 22px rgba(242,200,121,.35));
+}
+.hero-sub{color:var(--gold2);font-family:'Amiri',serif;font-size:clamp(1.15rem,4.5vw,1.5rem);margin-top:.8rem;opacity:0;transition:opacity 1.6s 2.8s;text-shadow:0 0 18px rgba(242,200,121,.25)}
+#hero.show .hero-name{opacity:1;transform:none}
+#hero.show .hero-sub{opacity:1}
+.hint{position:absolute;bottom:4vh;color:var(--mute);font-size:.9rem;opacity:0;transition:opacity 1s 4s;animation:bob 2.2s ease-in-out infinite}
+#hero.show .hint{opacity:.9}
+@keyframes bob{50%{transform:translateY(8px)}}
+
+/* =========================================================
+   5) MEMORY BOOK (كتاب الذكريات التفاعلي)
+   ========================================================= */
+.book-stage{
+  perspective:2000px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  margin-top:2.8rem;
+  user-select:none;
+}
+.book{
+  position:relative;
+  width:min(88vw, 390px);
+  height:min(118vw, 520px);
+  transform-style:preserve-3d;
+  cursor:pointer;
+}
+.sheet{
+  position:absolute;
+  inset:0;
+  transform-origin:right center; /* فتح الكتاب العربي من اليمين إلى اليسار */
+  transform-style:preserve-3d;
+  transition:transform 0.95s cubic-bezier(.645,.045,.355,1);
+  border-radius:14px 4px 4px 14px;
+}
+.sheet.flipped{
+  transform:rotateY(180deg);
+}
+.sheet-face{
+  position:absolute;
+  inset:0;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  border-radius:14px 4px 4px 14px;
+  overflow:hidden;
+  box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 0 24px rgba(120,82,25,.2);
+}
+.sheet-back{
+  transform:rotateY(180deg);
+  border-radius:4px 14px 14px 4px;
+  background:linear-gradient(135deg,#e9d39f,#d5b776);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:rgba(90,60,20,.28);
+  font-family:'Aref Ruqaa',serif;
+  font-size:2.4rem;
+}
+
+/* الغلاف الأمامي والخلفي */
+.cover-face{
+  background:linear-gradient(145deg,#3b1d2e,#1e0f20 65%,#120814);
+  border:2px solid var(--gold);
+  box-shadow:0 24px 60px rgba(0,0,0,.65), inset 0 0 40px rgba(242,200,121,.15);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:28px;
+}
+.cover-border{
+  position:absolute;
+  inset:14px;
+  border:1.5px solid rgba(242,200,121,.55);
+  border-radius:8px;
+  pointer-events:none;
+}
+.cover-border::after{
+  content:"";
+  position:absolute;
+  inset:6px;
+  border:1px solid rgba(242,200,121,.3);
+  border-radius:5px;
+}
+.cover-title{
+  font-family:'Aref Ruqaa',serif;
+  font-size:clamp(2.2rem,8vw,3.1rem);
+  color:var(--gold2);
+  text-shadow:0 0 22px rgba(242,200,121,.45);
+  line-height:1.4;
+}
+.cover-sub{
+  font-family:'Amiri',serif;
+  font-size:1.15rem;
+  color:var(--rose);
+  margin-top:.8rem;
+}
+.cover-orn{
+  font-size:1.8rem;
+  color:var(--gold);
+  margin:1rem 0;
+}
+
+/* الصفحات الذهبية (مثل صفحات المصحف الشريف) */
+.gold-page{
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,250,225,.85), transparent 72%),
+    linear-gradient(135deg,#f6e6b8 0%,#ebd294 50%,#dec07a 100%);
+  color:#3c2810;
+  border:1px solid #c5a255;
+  padding:24px 20px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.page-frame{
+  position:absolute;
+  inset:10px;
+  border:2px double #9e772d;
+  border-radius:8px;
+  pointer-events:none;
+}
+.page-frame::before{
+  content:"";
+  position:absolute;
+  inset:4px;
+  border:1px solid rgba(158,119,45,.45);
+  border-radius:5px;
+}
+.page-text{
+  font-family:'Amiri',serif;
+  font-size:clamp(1.22rem,4.4vw,1.5rem);
+  line-height:2;
+  color:#3a240c;
+  font-weight:700;
+  padding:0 8px;
+  position:relative;
+  z-index:2;
+}
+.page-num{
+  position:absolute;
+  bottom:16px;
+  font-family:'Reem Kufi',sans-serif;
+  font-size:.85rem;
+  color:#7c5b20;
+}
+.page-photo-wrap{
+  width:100%;
+  height:76%;
+  border-radius:8px;
+  overflow:hidden;
+  border:2px solid #9e772d;
+  box-shadow:0 8px 20px rgba(60,40,10,.25);
+  background:#cbb070;
+  display:grid;
+  place-items:center;
+  position:relative;
+  z-index:2;
+}
+.page-photo-wrap img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.page-photo-cap{
+  font-family:'Amiri',serif;
+  font-size:1.05rem;
+  color:#5c3d15;
+  margin-top:10px;
+  font-weight:700;
+}
+
+.book-controls{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-top:24px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.book-btn{
+  background:var(--glass);
+  border:1px solid var(--gold);
+  color:var(--gold2);
+  border-radius:999px;
+  padding:.5em 1.4em;
+  cursor:pointer;
+  font-family:'Reem Kufi',sans-serif;
+  font-size:.95rem;
+  transition:background .25s, transform .2s;
+}
+.book-btn:hover{background:rgba(242,200,121,.18)}
+.book-btn:active{transform:scale(.95)}
+.book-btn:disabled{opacity:.35;cursor:not-allowed}
+.book-status{
+  color:var(--mute);
+  font-size:.95rem;
+  min-width:90px;
+  text-align:center;
+}
+
+/* CAKE */
+#cakeSec{position:relative;text-align:center;overflow:hidden}
+.cake-wrap{max-width:360px;margin:2.6rem auto 0}
+.cake-wrap svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 24px 40px rgba(0,0,0,.4))}
+.candle{cursor:pointer;outline:none}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .18s ease-in-out infinite alternate;filter:drop-shadow(0 0 8px #ffb84d);transition:opacity .4s,transform .4s}
+.candle:nth-child(2n) .flame{animation-duration:.23s}
+@keyframes flick{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.9,1.12) rotate(3deg)}}
+.candle.out .flame{opacity:0;transform:scale(.1)}
+.smoke{opacity:0}
+.candle.out .smoke{animation:smoke 1.8s ease-out forwards}
+@keyframes smoke{0%{opacity:.7;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-34px) scale(2.2)}}
+.smoke{transform-box:fill-box;transform-origin:center}
+#cakeHint{margin-top:1.4rem;color:var(--mute);min-height:2.4em}
+#wishMsg{font-family:'Amiri',serif;font-size:clamp(1.3rem,5vw,1.9rem);color:var(--gold2);margin-top:.8rem;opacity:0;transform:translateY(12px);transition:all 1.4s var(--ease);max-width:22em;margin-inline:auto}
+#wishMsg.show{opacity:1;transform:none}
+.mini{margin-top:1.2rem;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:.45em 1.4em;cursor:pointer}
+.lanterns{position:absolute;inset:0;pointer-events:none}
+.lantern{
+  position:absolute;bottom:-70px;width:30px;height:40px;border-radius:42% 42% 30% 30%;
+  background:radial-gradient(circle at 50% 70%,#fff2c4,#ffb84d 60%,#e58a2b);
+  box-shadow:0 0 30px 8px rgba(255,184,77,.55);opacity:0;animation:rise var(--t) ease-in forwards;animation-delay:var(--dl)
+}
+.lantern::after{content:"";position:absolute;left:50%;bottom:-8px;width:2px;height:8px;background:#e58a2b}
+@keyframes rise{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}50%{transform:translate(18px,-60vh)}100%{opacity:0;transform:translate(-10px,-125vh)}}
+
+/* LETTER */
+.paper{
+  position:relative;margin-top:3rem;color:#3b2a1d;border-radius:8px;padding:38px 26px 30px;cursor:pointer;
+  background:repeating-linear-gradient(transparent 0 2.2rem,rgba(120,80,40,.10) 2.2rem calc(2.2rem + 1px)),linear-gradient(#fbf3e4,#f1e2c8);
+  box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 0 60px rgba(160,110,50,.18);
+  transform:rotate(-.6deg);
+}
+.paper::before{content:"";position:absolute;inset:8px;border:1px solid rgba(160,110,50,.25);border-radius:4px;pointer-events:none}
+.to{font-family:'Aref Ruqaa',serif;font-size:2.1rem;color:#8a5a2b;line-height:1.4;margin-bottom:.4rem}
+.body{position:relative;font-family:'Amiri',serif;font-size:1.28rem;line-height:2.2rem;white-space:pre-wrap}
+.body .ghost{visibility:hidden}
+.body .typed{position:absolute;inset:0}
+.sign{font-family:'Aref Ruqaa',serif;font-size:1.9rem;color:#8a5a2b;margin-top:1.2rem;text-align:left;direction:rtl}
+.secret-line{position:relative;text-align:center;margin-top:2.4rem;color:var(--mute);font-size:.9rem}
+.secret-star{
+  background:none;border:0;cursor:pointer;font-size:1.7rem;color:var(--gold2);opacity:.55;margin-inline-start:.4rem;
+  text-shadow:0 0 16px var(--gold);animation:twk 2.6s ease-in-out infinite;vertical-align:middle
+}
+@keyframes twk{50%{opacity:.45;transform:scale(.88) rotate(12deg)}}
+.secret-star.hit{animation:none;transform:scale(1.7) rotate(40deg);opacity:1;transition:all .3s}
+
+/* MODAL */
+.modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:22px;background:rgba(5,4,15,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:all .6s}
+.modal.open{opacity:1;visibility:visible}
+.modal-card{max-width:520px;width:100%;text-align:center;padding:36px 26px;border-radius:var(--r);background:linear-gradient(160deg,rgba(242,200,121,.18),rgba(244,166,184,.12));border:1px solid rgba(242,200,121,.4);transform:scale(.92);transition:transform .7s var(--ease)}
+.modal.open .modal-card{transform:none}
+.modal-card p{font-family:'Amiri',serif;font-size:1.4rem;line-height:2;white-space:pre-wrap}
+.modal-card .glyph{font-size:2.4rem;color:var(--gold2);text-shadow:0 0 26px var(--gold)}
+.pw-input{
+  width:100%;max-width:280px;margin:14px auto 0;display:block;
+  padding:.65em 1.2em;border-radius:999px;border:1px solid var(--gold);
+  background:rgba(0,0,0,.35);color:var(--ink);font-family:'Tajawal',sans-serif;
+  font-size:1rem;text-align:center;outline:none;
+}
+.pw-input::placeholder{color:var(--mute)}
+.pw-err{color:#ff8fa3;font-size:.9rem;margin-top:8px;min-height:1.4em}
+
+/* FINALE */
+#finale{position:relative;height:100dvh;min-height:520px}
+#nameC{position:absolute;inset:0;width:100%;height:100%}
+.fin-cap{position:absolute;inset-inline:0;bottom:15vh;text-align:center;padding:0 22px}
+.fin-cap p{font-family:'Amiri',serif;font-size:clamp(1.3rem,5vw,2rem);color:var(--gold2);max-width:20em;margin:0 auto}
+.fin-cap small{display:block;margin-top:1rem;color:var(--mute)}
+
+/* MUSIC */
+#musicBtn{position:fixed;z-index:85;bottom:18px;inset-inline-end:18px;width:46px;height:46px;border-radius:50%;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer;font-size:1.2rem}
+#musicBtn.muted{opacity:.5}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body class="lock">
+<noscript><p style="padding:40px;text-align:center">يلزم تفعيل JavaScript لفتح هذه المفاجأة ✦</p></noscript>
+
+<canvas id="sky"></canvas>
+<canvas id="fx"></canvas>
+<div class="grain"></div>
+<button id="musicBtn" hidden aria-label="الموسيقى">♪</button>
+
+<!-- GATE -->
+<section id="gate" class="screen">
+  <div class="gate-spark"></div>
+  <p class="gate-line" id="gateLine"></p>
+  <button class="btn" id="enterBtn">افتحي ✦</button>
+</section>
+
+<!-- COUNTDOWN -->
+<section id="countdown" class="screen off">
+  <p id="cdLabel"></p>
+  <div class="cd">
+    <div><b>00</b><small>يوم</small></div>
+    <div><b>00</b><small>ساعة</small></div>
+    <div><b>00</b><small>دقيقة</small></div>
+    <div><b>00</b><small>ثانية</small></div>
+  </div>
+  <p class="cd-foot">حتى منتصف الليل…</p>
+</section>
+
+<!-- MAIN -->
+<main id="main" class="hidden">
+
+  <section id="hero">
+    <h1 id="heroTitle"></h1>
+    <div class="hero-name" id="heroName"></div>
+    <div class="hero-sub" id="heroSub"></div>
+    <div class="hint">انزلي ↓</div>
+  </section>
+
+  <!-- كتاب الذكريات -->
+  <section class="blk" id="memSec">
+    <h2 class="sec reveal">كتاب الذكريات</h2>
+    <p class="lead reveal">اسحبي أو اضغطي على الكتاب لقلب الصفحات</p>
+    <div class="book-stage reveal">
+      <div class="book" id="book" title="اضغطي لقلب الصفحة"></div>
+      <div class="book-controls">
+        <button class="book-btn" id="prevPage">→ الصفحة السابقة</button>
+        <span class="book-status" id="bookStatus">الغلاف</span>
+        <button class="book-btn" id="nextPage">الصفحة التالية ←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- الكعكة -->
+  <section class="blk" id="cakeSec">
+    <div class="lanterns" id="lanterns"></div>
+    <p class="lead reveal">المسي كل شمعة لتطفئيها</p>
+    <div class="cake-wrap reveal"><svg id="cake" viewBox="0 0 320 300" role="img" aria-label="كعكة عيد ميلاد"></svg></div>
+    <p id="cakeHint"></p>
+    <p id="wishMsg"></p>
+    <button class="mini" id="replay" hidden>أعيدي الشموع</button>
+  </section>
+
+  <!-- الرسالة -->
+  <section class="blk" id="letterSec">
+    <h2 class="sec reveal">رسالة</h2>
+    <div class="paper reveal" id="paper" title="المسي لإظهار الرسالة كاملة">
+      <div class="to" id="to"></div>
+      <div class="body"><span class="ghost" id="ghost"></span><span class="typed" id="typed"></span></div>
+      <div class="sign" id="sign"></div>
+    </div>
+    <p class="secret-line reveal">نجمة صغيرة تختبئ في هذه الصفحة… ثلاث لمسات فقط <button class="secret-star" id="star" aria-label="نجمة سرية">✦</button></p>
+  </section>
+
+  <!-- النجوم النهائية -->
+  <section id="finale">
+    <canvas id="nameC"></canvas>
+    <div class="fin-cap"><p id="finCap"></p><small id="finSmall"></small></div>
+  </section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="glyph">✦</div>
+    <div id="pwBox">
+      <p style="font-size:1.2rem">هادي الرسالة محمية بكلمة سر…</p>
+      <input type="text" id="pwInput" class="pw-input" placeholder="اكتبي كلمة السر هنا..." autocomplete="off">
+      <div id="pwErr" class="pw-err"></div>
+      <button class="mini" id="pwSubmit">افتحي ✦</button>
+    </div>
+    <p id="secretText" hidden></p>
+    <button class="mini" id="closeModal">أغلقي</button>
+  </div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+
+/* =========================================================
+   CONFIG
+   ========================================================= */
+const CONFIG = {
+  name: "ريحاب",
+  from: "Chikor",
+  birthday: "12-31",
+  songUrl: "", // ضع مسار الأغنية هنا إن أردت مثل "song.mp3"
+
+  // صور كتاب الذكريات مع تعليقاتك (تم حذف الصورة رقم 10)
+  photos: [
+    { src: "rihab1.jpg", caption: "هنا شفنا ريحاب عفوية" },
+    { src: "rihab2.jpg", caption: "هنا ريحاب المتكبرة 😂" },
+    { src: "rihab3.jpg", caption: "كيما زاوجة 😂" },
+    { src: "rihab4.jpg", caption: "اجمل ضحكة تشوفها في نهارك تصويرة هادي غير نشوفها مورال يطلع للبلافون" },
+    { src: "rihab5.jpg", caption: "ريحاب لي متبغيش تصاوير 😂" },
+    { src: "rihab6.jpg", caption: "هادا مانبغي تقطر بزين بدون تصنع" },
+    { src: "rihab7.jpg", caption: "تقرا غايا مربيا شابة ماخصك والو ابار يوسف 😂" },
+    { src: "rihab8.jpg", caption: "هنا عرفت بلي كاينا وحدا في حياتي جامي تتعوض ولا نقد نلقا كيفها" },
+    { src: "rihab9.jpg", caption: "هادي والله معلابالي 😂" },
+    { src: "rihab11.jpg", caption: "تحميرا لي تخليك تعجبيني كتر ملي تخوفي 😂" },
+    { src: "rihab12.jpg", caption: "صورة جماعية" },
+    { src: "rihab13.jpg", caption: "اكثر تصويرا نستحملها" },
+    { src: "rihab14.jpg", caption: "اجمل ما صور يوسف 😂😂" }
+  ],
+
+  // نص الرسالة
+  letter:
+    "عزيزتي ريحاب،\n" +
+    "أنتي أكثر من صديقة ومنيش عارف إلا كانت كاينة كلمة تكفي باش نفهم شا تكوني بنسبة ليا.\n" +
+    "لي علابالي بلي حياتي تولي نحسها هاكا تضوا كي راكي فيها وصاي، وبرك باغي هادا النهار يكون شباب ويليق بيك كيما نتي شابة وحنينة وناس ملاح وفرييييييييييييييييييييي كيوت هههههه.\n" +
+    "والله من كثرة ما بلاصتك عندي جايا في ماجال وخداخر قاع، جامي في حياتي تلفتلي كيما هاك، صيفري سارة تلفتلي ومنا كي بغيت نديرها هاكا سيت ومنا، بصح سلكت ونورمال ما نتي منعيا.\n" +
+    "ومشي غير مين هاكا لـ أنيفارسار تاعك ولا لا، نتي حياتي ونا نبغي نردلك خيرك ولا حنانتك ولا لوقفات لي وقفتيهم معايا كي سحقيتك، ولا منيش عارف من كثرة لي كاين بزاف منيش قاع نقعد غير نقلك.\n" +
+    "لي علابالي بلي تستاهلي مشي سيت ومشي كادو، كتر من هادو بزاف لي معلبليس اسكو كاين.\n" +
+    "وني نخدم فيه قبل ب تسع ايام وني نخمم لا نرسلهلك ولا لا، خطش فري ني حشمان منك.\n" +
+    "ونبغيك والله نبغيك.",
+
+  secretPassword: "نبغيك يوسف",
+  secretMessage: "جيتي موراهم وجبدتيني ليك بلا متعرفي، وخليتيني نبغيك كثر مما راكي عارفة وتبانلك. منيش قاد نشرحلك، مهم نخلو ليامات يشرحولك.",
+  wishText: "تمنّي ما شئتِ… وإن كان لي نصيب في أمنيتكِ فسأكون أسعد الناس.",
+  finCap: "سنة جديدة، وأنتِ نجمتها، وأنا ممن يرفعون رؤوسهم لينظروا إليكِ"
+};
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+
+/* =========================================================
+   CANVAS: starry sky + fireworks/confetti
+   ========================================================= */
+const sky=$('#sky'),sx=sky.getContext('2d'),fx=$('#fx'),fcx=fx.getContext('2d');
+let W=0,H=0,DPR=1,stars=[],shoot=null;
+
+function size(){
+  DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  [sky,fx].forEach(c=>{c.width=Math.round(W*DPR);c.height=Math.round(H*DPR)});
+  sx.setTransform(DPR,0,0,DPR,0,0);fcx.setTransform(DPR,0,0,DPR,0,0);
+  const n=Math.min(200,Math.round(W*H/8500));
+  stars=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.25,p:Math.random()*6.28,s:.4+Math.random()*1.4,g:Math.random()<.14}));
+}
+function drawSky(t){
+  sx.clearRect(0,0,W,H);
+  for(const s of stars){
+    const a=RM?.7:.3+.7*(.5+.5*Math.sin(t/1000*s.s+s.p));
+    sx.fillStyle=`rgba(255,${s.g?228:244},${s.g?185:255},${a})`;
+    sx.beginPath();sx.arc(s.x,s.y,s.r,0,6.283);sx.fill();
+  }
+  if(!RM){
+    if(!shoot&&Math.random()<.003)shoot={x:rnd(W*.3,W),y:rnd(0,H*.35),vx:-9,vy:4.5,l:1};
+    if(shoot){
+      const g=sx.createLinearGradient(shoot.x,shoot.y,shoot.x-shoot.vx*7,shoot.y-shoot.vy*7);
+      g.addColorStop(0,`rgba(255,240,200,${shoot.l})`);g.addColorStop(1,'rgba(255,240,200,0)');
+      sx.strokeStyle=g;sx.lineWidth=1.6;sx.beginPath();sx.moveTo(shoot.x,shoot.y);sx.lineTo(shoot.x-shoot.vx*7,shoot.y-shoot.vy*7);sx.stroke();
+      shoot.x+=shoot.vx;shoot.y+=shoot.vy;shoot.l-=.014;if(shoot.l<=0)shoot=null;
+    }
+  }
+}
+
+const parts=[];let fxDirty=false;
+const HUES=[38,44,50,340,325,280,200];
+function burst(x,y){
+  const h=HUES[(Math.random()*HUES.length)|0],n=RM?24:72;
+  for(let i=0;i<n;i++){
+    const a=Math.random()*6.283,v=rnd(1.2,5.0);
+    parts.push({t:'s',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:1,d:rnd(.01,.022),h:h+rnd(-12,12),r:rnd(1.2,2.5)});
+  }
+}
+function fire(n){for(let i=0;i<n;i++)setTimeout(()=>burst(rnd(W*.12,W*.88),rnd(H*.1,H*.5)),i*460+rnd(0,220))}
+function confetti(){
+  const cols=['#f2c879','#ffe9b8','#f4a6b8','#c9a6ff','#fff'],n=RM?28:110;
+  for(let i=0;i<n;i++)parts.push({t:'c',x:rnd(0,W),y:rnd(-H*.3,-10),vx:rnd(-1,1),vy:rnd(1.5,3.8),rot:rnd(0,6.28),vr:rnd(-.15,.15),w:rnd(6,11),h:rnd(3,6),col:cols[(Math.random()*cols.length)|0],a:1,d:.0018,sw:rnd(0,6.28)});
+}
+function stepFx(){
+  if(!parts.length){if(fxDirty){fcx.clearRect(0,0,W,H);fxDirty=false}return}
+  fxDirty=true;fcx.clearRect(0,0,W,H);
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];
+    if(p.t==='s'){
+      p.vx*=.985;p.vy=p.vy*.985+.05;p.x+=p.vx;p.y+=p.vy;p.a-=p.d;
+      fcx.fillStyle=`hsla(${p.h},100%,70%,${Math.max(p.a,0)})`;fcx.beginPath();fcx.arc(p.x,p.y,p.r,0,6.283);fcx.fill();
+    }else{
+      p.sw+=.05;p.x+=p.vx+Math.sin(p.sw)*.8;p.y+=p.vy;p.rot+=p.vr;p.a-=p.d;
+      fcx.save();fcx.translate(p.x,p.y);fcx.rotate(p.rot);fcx.globalAlpha=Math.max(p.a,0);fcx.fillStyle=p.col;fcx.fillRect(-p.w/2,-p.h/2,p.w,p.h);fcx.restore();
+    }
+    if(p.a<=0||p.y>H+30)parts.splice(i,1);
+  }
+}
+
+/* name constellation (finale) */
+const nc=$('#nameC').getContext('2d');let np=[],nameOn=false,nameBuilt=false,nw=0,nh=0;
+async function buildName(){
+  try{await document.fonts.load('120px "Aref Ruqaa"',CONFIG.name)}catch(e){}
+  const c=$('#nameC'),r=c.getBoundingClientRect();nw=Math.round(r.width);nh=Math.round(r.height);
+  c.width=Math.round(nw*DPR);c.height=Math.round(nh*DPR);nc.setTransform(DPR,0,0,DPR,0,0);
+  const off=document.createElement('canvas');off.width=nw;off.height=nh;const o=off.getContext('2d');
+  let fs=Math.min(nw*.5,240);
+  o.font=`${fs}px "Aref Ruqaa", serif`;
+  while(o.measureText(CONFIG.name).width>nw*.8&&fs>30){fs-=4;o.font=`${fs}px "Aref Ruqaa", serif`}
+  o.fillStyle='#fff';o.textAlign='center';o.textBaseline='middle';o.direction='rtl';o.fillText(CONFIG.name,nw/2,nh*.4);
+  const d=o.getImageData(0,0,nw,nh).data;let step=nw<500?4:5,pts;
+  do{pts=[];for(let y=0;y<nh;y+=step)for(let x=0;x<nw;x+=step)if(d[(y*nw+x)*4+3]>128)pts.push([x,y]);step++}while(pts.length>1500);
+  np=pts.map(([tx,ty])=>({x:rnd(0,nw),y:rnd(0,nh),tx,ty,r:rnd(.9,1.9),p:rnd(0,6.28)}));
+  nameBuilt=true;
+}
+function stepName(t){
+  if(!nameOn||!nameBuilt)return;
+  nc.clearRect(0,0,nw,nh);
+  for(const p of np){
+    p.x+=(p.tx-p.x)*.045;p.y+=(p.ty-p.y)*.045;
+    const tw=RM?1:.55+.45*Math.sin(t/700+p.p);
+    nc.fillStyle=`rgba(255,226,160,${.15*tw})`;nc.beginPath();nc.arc(p.x,p.y,p.r*3,0,6.283);nc.fill();
+    nc.fillStyle=`rgba(255,244,214,${.5+.5*tw})`;nc.beginPath();nc.arc(p.x,p.y,p.r,0,6.283);nc.fill();
+  }
+}
+
+function frame(t){drawSky(t);stepFx();stepName(t);requestAnimationFrame(frame)}
+size();requestAnimationFrame(frame);
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{size();if(nameBuilt)buildName()},200)});
+
+/* =========================================================
+   BUILD CONTENT
+   ========================================================= */
+$('#gateLine').innerHTML=`هناك شيء صغير لكِ، <em>${esc(CONFIG.name)}</em>… وفيه شيء مني`;
+$('#cdLabel').textContent="بعض الأيام تستحق أن ننتظرها… وهذا واحد منها";
+$('#heroName').textContent=CONFIG.name;
+$('#heroSub').textContent="يوم 31 ديسمبر أجمل ما أنجبت لنا الحياة 😂";
+$('#finCap').textContent=CONFIG.finCap;
+$('#finSmall').textContent='صُنع لكِ بيدي — '+CONFIG.from;
+$('#to').textContent='إلى '+CONFIG.name;
+$('#sign').textContent='— '+CONFIG.from;
+
+/* hero title in English */
+{
+  const words="Happy Birthday to the most beautiful and kindest girl".split(' ');
+  $('#heroTitle').innerHTML=words.map((w,i)=>`<span class="w${i<2?' g':''}" style="--i:${i}">${esc(w)}</span>`).join(' ');
+}
+
+/* =========================================================
+   BOOK OF MEMORIES (الغلاف + الصفحات الذهبية + الصور 1..14 + الخاتمة)
+   ========================================================= */
+const bookPages = [
+  // الغلاف الأمامي
+  {
+    type: 'cover',
+    html: `<div class="cover-border"></div>
+           <div class="cover-orn">✦</div>
+           <div class="cover-title">كتاب الذكريات</div>
+           <div class="cover-sub">حكايات صغيرة لِـ ${esc(CONFIG.name)}</div>
+           <div class="cover-orn" style="font-size:1.1rem;margin-top:1.8rem">اضغطي للفتح ←</div>`
+  },
+  // الصفحة 1
+  {
+    type: 'text',
+    num: '1',
+    text: "كل بداية عندها حكاية وحكايتنا بدات بطريقة عشوائية ومشي باينا مكنتش منتبهلها اصلا بلي غادي تولي حاجا كبيرا هاكا ربي يخليك ليا كبرتي يا ستوتة 😂"
+  },
+  // الصفحة 2
+  {
+    type: 'text',
+    num: '2',
+    text: "بغيت نفكرك بشوية صوالح نشاله يعجبوك الله غالب هادو لي عندي ههههه"
+  },
+  // صفحات الصور بالترتيب (مع حذف الصورة رقم 10)
+  ...CONFIG.photos.map((p, i) => ({
+    type: 'photo',
+    num: String(i + 3),
+    src: p.src,
+    caption: p.caption
+  })),
+  // الصفحة الأخيرة
+  {
+    type: 'text',
+    num: String(CONFIG.photos.length + 3),
+    text: "و مازال هادا الكتاب يزيد يتعمر قصة هادي تكملها حاجا وحدا ,,,,"
+  },
+  // الغلاف الخلفي (يغلق الكتاب)
+  {
+    type: 'cover',
+    html: `<div class="cover-border"></div>
+           <div class="cover-orn">✦</div>
+           <div class="cover-title" style="font-size:2.2rem">النهاية…</div>
+           <div class="cover-sub">أو ربما بداية جديدة</div>`
+  }
+];
+
+const bookEl = $('#book');
+const totalSheets = bookPages.length;
+let currentSheet = 0; // عدد الصفحات المقلوبة
+
+bookEl.innerHTML = bookPages.map((p, idx) => {
+  const z = totalSheets - idx;
+  let frontHtml = '';
+  if (p.type === 'cover') {
+    frontHtml = `<div class="sheet-face cover-face">${p.html}</div>`;
+  } else if (p.type === 'text') {
+    frontHtml = `<div class="sheet-face gold-page">
+      <div class="page-frame"></div>
+      <div class="page-text">${esc(p.text)}</div>
+      <div class="page-num">— ${p.num} —</div>
+    </div>`;
+  } else {
+    frontHtml = `<div class="sheet-face gold-page">
+      <div class="page-frame"></div>
+      <div class="page-photo-wrap">
+        <img src="${esc(p.src)}" alt="${esc(p.caption)}" loading="lazy" onerror="this.src='https://placehold.co/340x380/d5b776/3a240c?text=${encodeURIComponent(p.src)}'">
+      </div>
+      <div class="page-photo-cap">${esc(p.caption)}</div>
+      <div class="page-num">— ${p.num} —</div>
+    </div>`;
+  }
+  return `<div class="sheet" data-idx="${idx}" style="z-index:${z}">
+    ${frontHtml}
+    <div class="sheet-face sheet-back">✦</div>
+  </div>`;
+}).join('');
+
+const sheets = $$('.sheet', bookEl);
+
+function updateBookUI() {
+  sheets.forEach((s, i) => {
+    if (i < currentSheet) {
+      s.classList.add('flipped');
+      s.style.zIndex = i + 1;
+    } else {
+      s.classList.remove('flipped');
+      s.style.zIndex = totalSheets - i;
+    }
+  });
+  $('#prevPage').disabled = currentSheet === 0;
+  $('#nextPage').disabled = currentSheet >= totalSheets;
+
+  if (currentSheet === 0) {
+    $('#bookStatus').textContent = 'الغلاف';
+  } else if (currentSheet >= totalSheets) {
+    $('#bookStatus').textContent = 'أُغلق الكتاب';
+  } else {
+    $('#bookStatus').textContent = `صفحة ${currentSheet} / ${totalSheets - 1}`;
+  }
+}
+
+function nextPage() {
+  if (currentSheet < totalSheets) {
+    currentSheet++;
+    updateBookUI();
+  }
+}
+function prevPage() {
+  if (currentSheet > 0) {
+    currentSheet--;
+    updateBookUI();
+  }
+}
+
+$('#nextPage').addEventListener('click', nextPage);
+$('#prevPage').addEventListener('click', prevPage);
+bookEl.addEventListener('click', () => {
+  if (currentSheet >= totalSheets) {
+    currentSheet = 0; // إعادة فتح الكتاب عند النقر بعد إغلاقه
+    updateBookUI();
+  } else {
+    nextPage();
+  }
+});
+
+/* دعم السحب باللمس لقلب الصفحات */
+let touchStartX = 0;
+bookEl.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+bookEl.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  if (dx > 45) nextPage();
+  else if (dx < -45) prevPage();
+}, { passive: true });
+
+updateBookUI();
+
+/* =========================================================
+   CAKE
+   ========================================================= */
+const CX=[110,135,160,185,210];
+$('#cake').innerHTML=`
+  <defs>
+    <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7b8c8"/><stop offset="1" stop-color="#e58aa4"/></linearGradient>
+    <linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#f2c879"/></linearGradient>
+    <radialGradient id="fl" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fff6d0"/><stop offset=".55" stop-color="#ffb84d"/><stop offset="1" stop-color="#e5762b"/></radialGradient>
+  </defs>
+  <ellipse cx="160" cy="268" rx="138" ry="15" fill="rgba(255,255,255,.14)"/>
+  <rect x="48" y="172" width="224" height="92" rx="16" fill="url(#gb)"/>
+  <path d="M48 190 q14 20 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 V172 H48Z" fill="#fff6ee"/>
+  <rect x="88" y="112" width="144" height="66" rx="14" fill="url(#gt)"/>
+  <path d="M88 128 q12 16 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 V112 H88Z" fill="#fff6ee"/>
+  <circle cx="90" cy="230" r="5" fill="#fff6ee" opacity=".8"/><circle cx="160" cy="236" r="5" fill="#fff6ee" opacity=".8"/><circle cx="230" cy="230" r="5" fill="#fff6ee" opacity=".8"/>
+  ${CX.map((x,i)=>`
+  <g class="candle" tabindex="0" role="button" aria-label="شمعة ${i+1}">
+    <rect x="${x-14}" y="40" width="28" height="76" fill="transparent"/>
+    <rect x="${x-4}" y="80" width="8" height="34" rx="2" fill="${i%2?'#f4a6b8':'#c9a6ff'}"/>
+    <ellipse class="flame" cx="${x}" cy="68" rx="5.5" ry="11" fill="url(#fl)"/>
+    <circle class="smoke" cx="${x}" cy="64" r="4" fill="#cfc6e0"/>
+  </g>`).join('')}`;
+
+let wishDone=false;
+function candlesLeft(){return $$('.candle:not(.out)').length}
+function hint(){const n=candlesLeft();$('#cakeHint').textContent=n?(n===CX.length?'المسي الشموع لإطفائها':`بقي ${n} ${n>2&&n<11?'شموع':'شمعة'}`):''}
+function blow(c){
+  if(c.classList.contains('out'))return;
+  c.classList.add('out');hint();
+  if(!candlesLeft()&&!wishDone)wish();
+}
+function wish(){
+  wishDone=true;
+  $('#wishMsg').textContent=CONFIG.wishText;
+  setTimeout(()=>$('#wishMsg').classList.add('show'),500);
+  const box=$('#lanterns');box.innerHTML='';
+  const n=RM?4:14;
+  for(let i=0;i<n;i++){
+    const l=document.createElement('i');l.className='lantern';
+    l.style.cssText=`left:${rnd(4,92)}%;--t:${rnd(9,15)}s;--dl:${rnd(0,3.5)}s;transform:scale(${rnd(.7,1.25)})`;
+    box.appendChild(l);
+  }
+  fire(RM?1:4);
+  $('#replay').hidden=false;
+}
+$('#cake').addEventListener('click',e=>{const c=e.target.closest('.candle');if(c)blow(c)});
+$('#cake').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const c=e.target.closest('.candle');if(c){e.preventDefault();blow(c)}}});
+$('#replay').addEventListener('click',()=>{
+  $$('.candle').forEach(c=>c.classList.remove('out'));
+  wishDone=false;$('#wishMsg').classList.remove('show');$('#lanterns').innerHTML='';$('#replay').hidden=true;hint();
+});
+hint();
+
+/* letter typewriter */
+const letterText=CONFIG.letter;
+$('#ghost').textContent=letterText;
+let typing=false,typed=false;
+function typeLetter(){
+  if(typing||typed)return;typing=true;
+  const el=$('#typed');let i=0;
+  if(RM){el.textContent=letterText;typed=true;return}
+  const id=setInterval(()=>{
+    i++;el.textContent=letterText.slice(0,i);
+    if(i>=letterText.length||typed){clearInterval(id);el.textContent=letterText;typed=true}
+  },36);
+  $('#paper').addEventListener('click',()=>{typed=true;el.textContent=letterText},{once:true});
+}
+
+/* secret star */
+let taps=0;
+$('#star').addEventListener('click',e=>{
+  const b=e.currentTarget;taps++;b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),320);
+  const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);
+  if(taps>=3){
+    taps=0;
+    $('#pwBox').hidden=false;
+    $('#secretText').hidden=true;
+    $('#pwInput').value='';
+    $('#pwErr').textContent='';
+    setTimeout(()=>{$('#modal').classList.add('open');$('#pwInput').focus()},350);
+  }
+});
+function checkSecretPw(){
+  const val=$('#pwInput').value.trim();
+  if(val===CONFIG.secretPassword){
+    $('#pwBox').hidden=true;
+    $('#secretText').textContent=CONFIG.secretMessage;
+    $('#secretText').hidden=false;
+    fire(2);
+  }else{
+    $('#pwErr').textContent='كلمة السر غير صحيحة، حاولي مرة أخرى';
+  }
+}
+$('#pwSubmit').addEventListener('click',checkSecretPw);
+$('#pwInput').addEventListener('keydown',e=>{if(e.key==='Enter')checkSecretPw()});
+$('#closeModal').addEventListener('click',()=>$('#modal').classList.remove('open'));
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('open')});
+
+/* =========================================================
+   OBSERVERS
+   ========================================================= */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+$$('.reveal').forEach(el=>io.observe(el));
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){typeLetter();o.disconnect()}},{threshold:.25}).observe($('#paper'));
+new IntersectionObserver(es=>{
+  nameOn=es[0].isIntersecting;
+  if(nameOn&&!nameBuilt&&!buildName.started){buildName.started=true;buildName()}
+},{threshold:.3}).observe($('#finale'));
+
+/* =========================================================
+   FLOW: gate → countdown → celebration
+   ========================================================= */
+const PV='0';
+const [bm,bd]=CONFIG.birthday.split('-').map(Number);
+function getState(){
+  if(PV==='1')return{celebrate:true};
+  const now=new Date(),y=now.getFullYear();
+  if(PV!=='countdown'){
+    for(const yy of [y-1,y]){const d=now-new Date(yy,bm-1,bd);if(d>=0&&d<14*864e5)return{celebrate:true}}
+  }
+  let t=new Date(y,bm-1,bd);if(now>=t)t=new Date(y+1,bm-1,bd);
+  if(PV==='countdown')t=new Date(Date.now()+8000);
+  return{celebrate:false,target:t};
+}
+const state=getState();
+
+/* music */
+let audio=null;
+if(CONFIG.songUrl){
+  audio=new Audio(CONFIG.songUrl);audio.loop=true;audio.volume=.6;$('#musicBtn').hidden=false;
+  $('#musicBtn').addEventListener('click',e=>{
+    if(audio.paused){audio.play().catch(()=>{});e.currentTarget.classList.remove('muted')}
+    else{audio.pause();e.currentTarget.classList.add('muted')}
+  });
+}
+
+function showMain(){
+  document.body.classList.remove('lock');
+  $('#main').classList.remove('hidden');
+  window.scrollTo(0,0);
+  setTimeout(()=>$('#hero').classList.add('show'),300);
+  setTimeout(()=>{confetti();fire(RM?1:6)},850);
+}
+let cdTimer;
+function tickCD(){
+  const d=state.target-Date.now();
+  if(d<=0){clearInterval(cdTimer);midnight();return}
+  const s=Math.floor(d/1000),v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
+  $$('.cd b').forEach((b,i)=>{
+    const t=String(v[i]).padStart(2,'0');
+    if(b.textContent!==t){b.textContent=t;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+  });
+}
+async function midnight(){
+  $('#cdLabel').textContent='حان الوقت ✦';
+  fire(3);await sleep(2200);
+  $('#countdown').classList.add('off');
+  await sleep(700);showMain();
+}
+$('#enterBtn').addEventListener('click',async()=>{
+  if(audio)audio.play().catch(()=>{});
+  $('#gate').classList.add('off');
+  await sleep(900);
+  if(state.celebrate)showMain();
+  else{$('#countdown').classList.remove('off');tickCD();cdTimer=setInterval(tickCD,250)}
+});
+
+})();
+</script>
+</body>
+</html>
