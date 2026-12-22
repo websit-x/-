@@ -183,8 +183,9 @@ for (let i = 15; i <= CONFIG.maxAutoPhotos; i++) {
     allPhotoList.push([fname, `ذكرى جميلة مع رحاب (${i}) ✨`]);
   }
 }
-const photoRows = Math.max(7, Math.ceil(allPhotoList.length / 2));
-const museumEndZ = -(photoRows - 1) * 7.2 - 7.2; // نهاية المتحف حيث يقف يوسف
+const basePhotoCount = CONFIG.photos.length;
+const photoRows = Math.max(2, Math.ceil(basePhotoCount / 2));
+const museumEndZ = -(photoRows - 1) * 7.2 - 7.2; // نهاية المتحف حسب الصور الأساسية
 const museumLen = 10 - museumEndZ + 4;
 const museumMidZ = (8 + museumEndZ) / 2;
 const shiftZ = museumEndZ + 50; // إزاحة الرواق وقاعة الحفل لتبدأ بعد نهاية المتحف مباشرة
@@ -228,6 +229,13 @@ const frames = allPhotoList.map(([file,caption],i)=>{
     if(r>2.3/2.9) art.scale.y=(2.3/r)/2.9; else art.scale.x=(2.9*r)/2.3;
     t.minFilter=THREE.LinearFilter; m.map=t; m.needsUpdate=true;
     f.loaded=true; g.visible=true;
+    if (!isBase) {
+      const loadedRows = Math.max(2, Math.ceil(frames.filter(x => x.group.visible).length / 2));
+      const nextEndZ = -(loadedRows - 1) * 7.2 - 7.2;
+      if (nextEndZ < museumEndZ) {
+        youssef.position.z = Math.min(youssef.position.z, nextEndZ);
+      }
+    }
   },undefined,()=>{ if (!isBase) g.visible = false; });
   box(g,1,.07,.2,0xfff1d6,0,1.85,.3,true); glow(g,0xffd59a,1.8,0,1.75,.4);
   return f;
@@ -381,7 +389,7 @@ function finale(){
   nameStars.userData.end=end; scene.add(nameStars);
   ring=new THREE.Group(); ring.position.copy(TABLE); party.add(ring);
   frames.filter(f=>f.loaded).forEach((f,i,all)=>{ const a=i/all.length*Math.PI*2; const m=add(ring,new THREE.PlaneGeometry(1.1*f.art.scale.x,1.4*f.art.scale.y),new THREE.MeshBasicMaterial({map:f.mat.map,side:THREE.DoubleSide}),Math.sin(a)*5,3.3,Math.cos(a)*5); m.rotation.y=a; });
-  $('#end').hidden=false; $('#stick').hidden=true; celebrate(24); applause();
+  $('#end').hidden=false; $('#stick').hidden=false; celebrate(24); applause();
 }
 
 /* ---------- الحالة ---------- */
@@ -482,11 +490,11 @@ function aroundTable(a,b){
   if(!lightsOn) return b;
   const dx=b.x-a.x, dz=b.z-a.z, len=dx*dx+dz*dz;
   const k=len?Math.max(0,Math.min(1,((TABLE_WORLD.x-a.x)*dx+(TABLE_WORLD.z-a.z)*dz)/len)):0;
-  if(Math.hypot(a.x+dx*k-TABLE_WORLD.x,a.z+dz*k-TABLE_WORLD.z)>=2.4) return b;
+  if(Math.hypot(a.x+dx*k-TABLE_WORLD.x,a.z+dz*k-TABLE_WORLD.z)>=2.9) return b;
   const from=Math.atan2(a.x-TABLE_WORLD.x,a.z-TABLE_WORLD.z), to=Math.atan2(b.x-TABLE_WORLD.x,b.z-TABLE_WORLD.z);
   const turn=Math.atan2(Math.sin(to-from),Math.cos(to-from));
   const next=from+(turn<0?-.5:.5);
-  return V(TABLE_WORLD.x+Math.sin(next)*3.1,0,TABLE_WORLD.z+Math.cos(next)*3.1);
+  return V(TABLE_WORLD.x+Math.sin(next)*3.4,0,TABLE_WORLD.z+Math.cos(next)*3.4);
 }
 function goTo(p,target,dt,speed=2.6){
   if(Math.hypot(target.x-p.position.x,target.z-p.position.z)<.08){ walk(p,false); return true; }
@@ -501,7 +509,10 @@ function control(dt,bounds){
   const l=Math.hypot(x,y); if(l>1){x/=l;y/=l;}
   if(anyModal()||l<.12){ walk(rihab,false); return; }
   const mx=x*Math.cos(yaw)+y*Math.sin(yaw), mz=-x*Math.sin(yaw)+y*Math.cos(yaw), p=rihab.position;
-  p.x=Math.max(bounds[0],Math.min(bounds[1],p.x+mx*5*dt)); p.z=Math.max(bounds[2],Math.min(bounds[3],p.z+mz*5*dt));
+  const nx=Math.max(bounds[0],Math.min(bounds[1],p.x+mx*5*dt));
+  const nz=Math.max(bounds[2],Math.min(bounds[3],p.z+mz*5*dt));
+  p.x=nx; p.z=nz;
+  if(lightsOn) pushOut(p,TABLE_WORLD,2.95);
   rihab.rotation.y=Math.atan2(mx,mz); walk(rihab,true);
   stepT-=dt; if(stepT<0){ stepT=.38; noise(.08,0,.12,220); }
 }
@@ -569,20 +580,20 @@ function update(dt){
       setTimeout(()=>{ $('#dark').style.transition='opacity .25s'; $('#dark').style.opacity=0; say('مفاجأة!! 🎉 قرّبي للطاولة'); applause(); },900);
     }
   } else {
-    const free=phase!=='finale'&&phase!=='candles';
+    const free=phase!=='candles';
     if(free) control(dt,[-6,6,-116+shiftZ,-97+shiftZ]); else walk(rihab,false);
-    pushOut(rihab.position,TABLE_WORLD,2.5);
+    pushOut(rihab.position,TABLE_WORLD,2.95);
     rihab.visible=phase!=='candles';
-    if(phase==='finale'){ yaw+=(Math.atan2(Math.sin(-yaw),Math.cos(-yaw)))*.03; pitch+=(-.1-pitch)*.03; follow(7.5,3.4,9,-122+shiftZ,-95.4+shiftZ); }
+    if(phase==='finale'){ follow(7.5,3.4,9,-122+shiftZ,-95.4+shiftZ); }
     else if(phase==='candles'){ camera.position.lerp(camPos.set(0,3.6,TABLE_WORLD.z+2.7),.08); camera.lookAt(0,2.15,TABLE_WORLD.z); yaw=0; }
     else follow(5.5,3.2,9,-122+shiftZ,-95.4+shiftZ);
-    if(phase==='party'&&rihab.position.distanceTo(TABLE_WORLD)<3.3){
+    if(phase==='party'&&rihab.position.distanceTo(TABLE_WORLD)<3.4){
       playTrack(2);
       setPhase('candles'); $('#stick').hidden=true; say('المسي الشموع وحدة وحدة باش تطفيهم 🕯️');
     }
     if(phase==='giving'){
       const spot=V(rihab.position.x+(rihab.position.x>0?-1.4:1.4),0,rihab.position.z);
-      pushOut(spot,TABLE_WORLD,2.6); pushOut(youssef.position,TABLE_WORLD,2.4);
+      pushOut(spot,TABLE_WORLD,3.05); pushOut(youssef.position,TABLE_WORLD,2.95);
       if(clockPhase>2.5&&goTo(youssef,spot,dt)){
         youssef.rotation.y=Math.atan2(rihab.position.x-youssef.position.x,rihab.position.z-youssef.position.z);
         if(!envelope.visible){ envelope.visible=true; say('خذي الرسالة من يدي 💌'); }
@@ -592,16 +603,17 @@ function update(dt){
     if(phase==='friends'||phase==='finale'){
       youssef.userData.arms.forEach(a=>a.rotation.x=0);
       goTo(youssef,V(-4.2,0,-114+shiftZ),dt);
+      pushOut(youssef.position,TABLE_WORLD,2.95);
     }
     if(phase==='friends'){
       const f=friends[friendIdx], info=CONFIG.friends[friendIdx];
       const fWorld=f.position.clone().add(party.position);
       const homeLocal=f.userData.home;
       if(friendStage==='come'){
-        const spot=V(rihab.position.x+(rihab.position.x>0?-1.4:1.4),0,rihab.position.z-.2); pushOut(spot,TABLE_WORLD,2.6);
+        const spot=V(rihab.position.x+(rihab.position.x>0?-1.4:1.4),0,rihab.position.z-.2); pushOut(spot,TABLE_WORLD,3.05);
         say(`${info.name} جاية عندك…`.replace('anes جاية','anes جاي'));
         const targetLocal = spot.clone().sub(party.position);
-        const there=goTo(f,targetLocal,dt,3.4); pushOut(f.position,TABLE,2.4);
+        const there=goTo(f,targetLocal,dt,3.4); pushOut(f.position,TABLE,2.95);
         if(there||clockPhase>7){
           friendStage='wait';
           f.rotation.y=Math.atan2(rihab.position.x-fWorld.x,rihab.position.z-fWorld.z);
@@ -613,17 +625,18 @@ function update(dt){
       } else if(friendStage==='wait'){
         f.rotation.y=Math.atan2(rihab.position.x-fWorld.x,rihab.position.z-fWorld.z);
         walk(f,false);
+        pushOut(f.position,TABLE,2.95);
       } else if(friendStage==='back'){
         f.userData.env.visible=false;
         f.userData.arms.forEach(a=>a.rotation.x=0);
-        const there=goTo(f,homeLocal,dt,4); pushOut(f.position,TABLE,2.4);
+        const there=goTo(f,homeLocal,dt,4); pushOut(f.position,TABLE,2.95);
         if(there||fWorld.distanceTo(rihab.position)>3.5){
           if(++friendIdx>=friends.length) finale(); else { friendStage='come'; clockPhase=0; }
         }
       }
-      friends.forEach((g,i)=>{ if(i<friendIdx){ if(goTo(g,g.userData.home,dt,3.4)) g.rotation.y=0; pushOut(g.position,TABLE,2.4); } });
+      friends.forEach((g,i)=>{ if(i<friendIdx){ if(goTo(g,g.userData.home,dt,3.4)) g.rotation.y=0; pushOut(g.position,TABLE,2.95); } });
     }
-    if(phase==='finale') friends.forEach(g=>{ if(goTo(g,g.userData.home,dt,3.4)) g.rotation.y=0; pushOut(g.position,TABLE,2.4); });
+    if(phase==='finale') friends.forEach(g=>{ if(goTo(g,g.userData.home,dt,3.4)) g.rotation.y=0; pushOut(g.position,TABLE,2.95); });
   }
   lamp.position.set(rihab.position.x,4,rihab.position.z+1);
 
