@@ -79,14 +79,14 @@ input{width:100%;max-width:260px;margin:14px auto;display:block;padding:.6em 1em
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-(async()=>{
+(()=>{
 'use strict';
 /* ================== CONFIG: عدّل هنا ================== */
 const CONFIG = {
   // أسماء ملفات الصوت التي يجب وضعها بجانب ملف index.html
   music1: 'music1.mp3', // تشتغل من البداية إلى غاية الوصول للطارطة
   music2: 'music2.mp3', // تشتغل عند الطارطة والحفل للنهاية
-  // يمكنك إضافة حتى 100 صورة هنا بنفس الصيغة: ['اسم_الصورة.jpg', 'التعليق']
+  // التعليقات للصور الموجودة (أي صورة جديدة تضيفها بنفس الترتيب rihab15.jpg... ستظهر تلقائياً حتى 100)
   photos: [
     ['rihab1.jpg','هنا شفنا رحاب عفوية'],
     ['rihab2.jpg','هنا رحاب المتكبرة هههه'],
@@ -102,67 +102,61 @@ const CONFIG = {
     ['rihab13.jpg','اكثر تصويرا نستحملها'],
     ['rihab14.jpg','اجمل ما صور يوسف 😂😂']
   ],
+  maxAutoPhotos: 100, // يفحص تلقائياً حتى rihab100.jpg
+  skipPhotoNums: [10], // يتخطى رقم 10 لأنه مكرر
   letter: '[ رسالة يوسف تجي هنا ]',
   sign: '— Chikor (يوسف)',
-  // قائمة الأصدقاء مع رسائلهم
   friends: [
-    { name:'anes',       color:0x2f7fb5, female:false, message:"Weeee rihabooo😁 j'espère que tu vas bien nchlh , w bghit ngholk bli fi had nhar zadt afdl haja f denya w li hya ntiya 🥹❤️\nBon anniversaire mon amour 💘 w 3o9oba l 100ans inch'alleh w ntmnalk lkhir w nchlh twsli win rki baghya w th99i holmk 💖🙈 w rby ytwllna fi omrk w ykhlik lina psq bla bik mn9douch n3icho ayayaya😔❤️ ay vrai nbghik w nmout alik w n3chk fik g3 chkyn w nty l3mour w lkdba w aynya w nty klch 😍🫶 aya je t'aime blbn ba3ooooo🫠✨️" },
-    { name:'israa',      color:0xb15fa8, female:true,  message:"Joyeux anniversaire ma princesse Rihabouuu  À tes 100 ans inchallah  Rabi ykhalik liya w ytwal fi 3omrek w rabi yhafdek men wlad lhram w yfarhek Nchallah ta vie sera aussi belle que ton cœur Je veux que tu saches que je t’aime énormément et que je n’oublierai jamais tous les beaux moments qu’on a passés ensemble l’année dernière. Nos fous rires nos délires et tous ces souvenirs me manquent tellement Tu es une personne précieuse pour moi et je te souhaite tout le bonheur du monde Profite de ta journée ma belle tu mérites le meilleur Je t’aime forttt 🥹💋💋💋💋💋💋tu me manque vraiment 🫀🫀🫶🏻🫶🏻" },
-    { name:'israa khti', color:0x2fa58e, female:true,  message:'[ رسالة israa khti تجي هنا ]' },
-    { name:'ouissal',    color:0xe57a9b, female:true,  message:"Happy 16th Birthday to my sweetest girl! 🎀💗 I hope your 16th year is filled with endless happiness, beautiful memories, laughter, and everything your heart wishes for. You deserve all the love and beautiful things in this world. I'm so lucky to have you in my life. Stay happy, keep shining, and never stop being the lovely person you are. Love you so much! 🥹💕🌷🦢✨" }
+    { name:'anes', color:0x2f7fb5, female:false, message:"Weeee rihabooo😁 j'espère que tu vas bien nchlh , w bghit ngholk bli fi had nhar zadt afdl haja f denya w li hya ntiya 🥹❤️\nBon anniversaire mon amour 💘 w 3o9oba l 100ans inch'alleh w ntmnalk lkhir w nchlh twsli win rki baghya w th99i holmk 💖🙈 w rby ytwllna fi omrk w ykhlik lina psq bla bik mn9douch n3icho ayayaya😔❤️ ay vrai nbghik w nmout alik w n3chk fik g3 chkyn w nty l3mour w lkdba w aynya w nty klch 😍🫶 aya je t'aime blbn ba3ooooo🫠✨️" },
+    { name:'israa', color:0xb15fa8, female:true, message:"Joyeux anniversaire ma princesse Rihabouuu  À tes 100 ans inchallah  Rabi ykhalik liya w ytwal fi 3omrek w rabi yhafdek men wlad lhram w yfarhek Nchallah ta vie sera aussi belle que ton cœur Je veux que tu saches que je t’aime énormément et que je n’oublierai jamais tous les beaux moments qu’on a passés ensemble l’année dernière. Nos fous rires nos délires et tous ces souvenirs me manquent tellement Tu es une personne précieuse pour moi et je te souhaite tout le bonheur du monde Profite de ta journée ma belle tu mérites le meilleur Je t’aime forttt 🥹💋💋💋💋💋💋tu me manque vraiment 🫀🫀🫶🏻🫶🏻" },
+    { name:'israa khti', color:0x2fa58e, female:true, message:'[ رسالة إسراء أختي تجي هنا ]' },
+    { name:'ouissal', color:0xff7aa2, female:true, message:"Happy 16th Birthday to my sweetest girl! 🎀💗 I hope your 16th year is filled with endless happiness, beautiful memories, laughter, and everything your heart wishes for. You deserve all the love and beautiful things in this world. I'm so lucky to have you in my life. Stay happy, keep shining, and never stop being the lovely person you are. Love you so much! 🥹💕🌷🦢✨" }
   ]
 };
 /* ====================================================== */
 
 const $ = s => document.querySelector(s);
 const V = (x=0,y=0,z=0) => new THREE.Vector3(x,y,z);
-if (!window.THREE) { $('#gate').innerHTML = '<p class="big">لازم أنترنت باش تتحمل التجربة، عاودي فتح الصفحة.</p>'; return; }
 
-// التحقق من توفر WebGL قبل استدعاء THREE.WebGLRenderer لتجنب خطأ الكونسول
-function hasWebGL() {
+function hasWebGL(){
   try {
-    const canvas = document.createElement('canvas');
-    return !!(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
-  } catch (e) {
-    return false;
-  }
+    const c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+  } catch(e){ return false; }
 }
-
-let renderer;
+if (!window.THREE) { $('#gate').innerHTML = '<p class="big">لازم أنترنت باش تتحمل التجربة، عاودي فتح الصفحة.</p>'; return; }
 if (!hasWebGL()) {
-  $('#gate').innerHTML = `
-    <p class="big">تعذّر تشغيل العرض ثلاثي الأبعاد (WebGL) على هذا المتصفح 😔</p>
-    <p style="opacity:.85;max-width:420px;line-height:1.7">
-      جربي فتح الصفحة في <b>Chrome</b> أو <b>Safari</b>، أو تأكدي من تفعيل تسريع الرسومات (Hardware Acceleration) في إعدادات المتصفح.
-    </p>`;
+  $('#gate').innerHTML = '<p class="big">هذا المتصفح أو المعاينة ما تدعمش 3D (WebGL).</p><p>حمّلي الملف وافتحيه مباشرة في Chrome أو Safari مع تفعيل تسريع الرسوميات.</p>';
   return;
 }
 
-try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default' });
-} catch (e) {
-  try {
-    // محاولة ثانية بإعدادات أخف في حال كان الجهاز أو المتصفح لا يدعم antialias
-    renderer = new THREE.WebGLRenderer({ antialias: false, failIfMajorPerformanceCaveat: false });
-  } catch (e2) {
-    console.warn('WebGL unavailable:', e2);
-    $('#gate').innerHTML = `
-      <p class="big">تعذّر تشغيل العرض ثلاثي الأبعاد (WebGL) على هذا المتصفح 😔</p>
-      <p style="opacity:.85;max-width:420px;line-height:1.7">
-        جربي فتح الصفحة في <b>Chrome</b> أو <b>Safari</b>، أو تأكدي من تفعيل تسريع الرسومات (Hardware Acceleration) في إعدادات المتصفح.
-      </p>`;
-    return;
-  }
+let renderer;
+try { renderer = new THREE.WebGLRenderer({antialias:true}); }
+catch(e){
+  try { renderer = new THREE.WebGLRenderer({antialias:false, powerPreference:'low-power'}); }
+  catch(e2){ $('#gate').innerHTML = '<p class="big">تعذّر تشغيل 3D في هذا المتصفح، جربي Chrome.</p>'; return; }
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
 renderer.setSize(innerWidth,innerHeight);
 document.body.prepend(renderer.domElement);
 
+/* ---------- إعداد الصوتيات (تتكرار تلقائياً) ---------- */
+const bgm1 = new Audio(CONFIG.music1); bgm1.loop = true; bgm1.volume = 0.7;
+const bgm2 = new Audio(CONFIG.music2); bgm2.loop = true; bgm2.volume = 0.8;
+function playTrack(num){
+  if (num === 1) {
+    bgm2.pause(); bgm2.currentTime = 0;
+    bgm1.play().catch(()=>{});
+  } else {
+    bgm1.pause();
+    bgm2.play().catch(()=>{});
+  }
+}
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x06181c);
 scene.fog = new THREE.FogExp2(0x06181c,0.014);
 const camera = new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,160);
-/* أضواء قليلة = لعبة سلسة على الهاتف */
 const hemi = new THREE.HemisphereLight(0xfff0d8,0x1a3a40,0.85); scene.add(hemi);
 const lamp = new THREE.PointLight(0xffc98a,0.7,16); scene.add(lamp);
 
@@ -179,20 +173,21 @@ function glow(p,color,size,x,y,z){ const s=new THREE.Sprite(new THREE.SpriteMate
 const museum=new THREE.Group(), house=new THREE.Group(), party=new THREE.Group();
 scene.add(museum,house,party); house.visible=party.visible=false;
 
-/* ---------- صور إضافية تلقائياً: rihab15.jpg , rihab16.jpg ... حتى rihab100.jpg (بدون رقم 10) ---------- */
-const listed = new Set(CONFIG.photos.map(p=>p[0]));
-const extra = await Promise.all(Array.from({length:100},(_,i)=>i+1)
-  .filter(n=>n!==10 && !listed.has(`rihab${n}.jpg`))
-  .map(n=>new Promise(done=>{ const img=new Image(), file=`rihab${n}.jpg`; img.onload=()=>done([file,'']); img.onerror=()=>done(null); img.src=file; })));
-CONFIG.photos.push(...extra.filter(Boolean));
-
 /* ---------- حساب طول المتحف تلقائياً ليتسع حتى 100 صورة ---------- */
-const photoRows = Math.max(7, Math.ceil(CONFIG.photos.length / 2));
+const existingCaptions = new Map(CONFIG.photos.map(([f, c]) => [f, c]));
+const allPhotoList = [...CONFIG.photos];
+for (let i = 15; i <= CONFIG.maxAutoPhotos; i++) {
+  if (CONFIG.skipPhotoNums.includes(i)) continue;
+  const fname = `rihab${i}.jpg`;
+  if (!existingCaptions.has(fname)) {
+    allPhotoList.push([fname, `ذكرى جميلة مع رحاب (${i}) ✨`]);
+  }
+}
+const photoRows = Math.max(7, Math.ceil(allPhotoList.length / 2));
 const museumEndZ = -(photoRows - 1) * 7.2 - 7.2; // نهاية المتحف حيث يقف يوسف
 const museumLen = 10 - museumEndZ + 4;
 const museumMidZ = (8 + museumEndZ) / 2;
 const shiftZ = museumEndZ + 50; // إزاحة الرواق وقاعة الحفل لتبدأ بعد نهاية المتحف مباشرة
-
 house.position.z = shiftZ;
 party.position.z = shiftZ;
 
@@ -217,7 +212,7 @@ for(let z=3.6; z>museumEndZ-2; z-=7.2){
   glow(museum,0xffc070,2.6,0,6,z-3.6);
 }
 const loader = new THREE.TextureLoader();
-const frames = CONFIG.photos.map(([file,caption],i)=>{
+const frames = allPhotoList.map(([file,caption],i)=>{
   const s=i%2?1:-1, z=-Math.floor(i/2)*7.2;
   const g=new THREE.Group(); g.position.set(s*6.05,3,z); g.rotation.y=-s*Math.PI/2; museum.add(g);
   const gold=box(g,2.7,3.3,.14,0xc98443,0,0,0);
@@ -225,8 +220,15 @@ const frames = CONFIG.photos.map(([file,caption],i)=>{
   const tex=canvasTex(300,380,c=>{ c.fillStyle='#14464a'; c.fillRect(0,0,300,380); c.fillStyle='#e9b872'; c.textAlign='center'; c.font='80px serif'; c.fillText('✦',150,200); c.font='22px sans-serif'; c.fillText(file,150,260); });
   const m=new THREE.MeshBasicMaterial({map:tex});
   const art=add(g,new THREE.PlaneGeometry(2.3,2.9),m,0,0,.09);
-  const f={file,caption,x:s*6.05,z,art,gold,mat:m,loaded:false};
-  loader.load(file,t=>{ const r=t.image.width/t.image.height; if(r>2.3/2.9) art.scale.y=(2.3/r)/2.9; else art.scale.x=(2.9*r)/2.3; t.minFilter=THREE.LinearFilter; m.map=t; m.needsUpdate=true; f.loaded=true; },undefined,()=>{});
+  const f={file,caption,x:s*6.05,z,art,gold,mat:m,loaded:false,group:g};
+  const isBase = existingCaptions.has(file);
+  if (!isBase) g.visible = false;
+  loader.load(file,t=>{
+    const r=t.image.width/t.image.height;
+    if(r>2.3/2.9) art.scale.y=(2.3/r)/2.9; else art.scale.x=(2.9*r)/2.3;
+    t.minFilter=THREE.LinearFilter; m.map=t; m.needsUpdate=true;
+    f.loaded=true; g.visible=true;
+  },undefined,()=>{ if (!isBase) g.visible = false; });
   box(g,1,.07,.2,0xfff1d6,0,1.85,.3,true); glow(g,0xffd59a,1.8,0,1.75,.4);
   return f;
 });
@@ -246,7 +248,6 @@ for(let i=0;i<7;i++){
   else { box(house,.1,1.3,1.7,0xc98443,x,2.4,z); box(house,.12,1.1,1.5,0x9fd0d4,x,2.4,z,true); }
   ball(house,.12,0xffd59a,curve(z-2.6)-s*2.45,3.2,z-2.6,true); glow(house,0xff9d52,1.7,curve(z-2.6)-s*2.35,3.2,z-2.6);
 }
-/* باب الغرفة */
 [-1,1].forEach(s=>{ box(house,5.2,8,.5,0x3a1f2b,s*4.6,4,-94); box(house,.24,4.4,.7,0xe9b872,s*2,2.2,-94,true); });
 box(house,4,3.6,.5,0x3a1f2b,0,6.2,-94); box(house,4.24,.24,.7,0xe9b872,0,4.45,-94,true);
 box(house,3.8,4.3,.3,0x000000,0,2.15,-95,true).name='void';
@@ -265,10 +266,8 @@ for(let row=0;row<4;row++) for(let i=0;i<=20;i++){
   ball(party,.09,c,x,y,z,true); if(i%2===0) glow(party,c,.9,x,y,z);
 }
 const TABLE=V(0,0,-111);
-const TABLE_WORLD=V(0,0,-111 + shiftZ);
-/* الطاولة: سطح + مفرش + رجل + قاعدة */
-cyl(party,1.25,1.25,.08,0xfff1d6,0,1.235,TABLE.z); cyl(party,1.26,1.32,.24,0x8e2234,0,1.08,TABLE.z);
-cyl(party,.14,.18,1.1,0xc98443,0,.6,TABLE.z); cyl(party,.6,.7,.1,0xc98443,0,.07,TABLE.z);
+const TABLE_WORLD=V(0,0,-111+shiftZ);
+cyl(party,1.7,1.7,.14,0x8a4b2a,0,1.2,TABLE.z); cyl(party,1.85,1.95,.5,0xfff1d6,0,.98,TABLE.z); cyl(party,.2,.6,1,0xc98443,0,.5,TABLE.z);
 cyl(party,.8,.82,.45,0xff8fab,0,1.5,TABLE.z); cyl(party,.58,.6,.4,0xfff1d6,0,1.92,TABLE.z);
 for(let i=0;i<14;i++){ const a=i/14*Math.PI*2; ball(party,.07,0x8e2234,Math.cos(a)*.73,1.74,TABLE.z+Math.sin(a)*.73); }
 const candles=[0,1,2,3,4].map(i=>{
@@ -286,7 +285,7 @@ const balloons=Array.from({length:22},(_,i)=>{
 });
 
 /* ---------- الشخصيات ---------- */
-function label(text){ const t=canvasTex(256,80,g=>{ g.font='bold 40px Tajawal,sans-serif'; g.textAlign='center'; g.direction='rtl'; g.lineWidth=8; g.strokeStyle='#06181c'; g.strokeText(text,128,52); g.fillStyle='#fff1d6'; g.fillText(text,128,52); }); const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false})); s.scale.set(1.4,.44,1); return s; }
+function label(text){ const t=canvasTex(256,80,g=>{ g.font='bold 38px Tajawal,sans-serif'; g.textAlign='center'; g.direction='ltr'; g.lineWidth=8; g.strokeStyle='#06181c'; g.strokeText(text,128,52); g.fillStyle='#fff1d6'; g.fillText(text,128,52); }); const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false})); s.scale.set(1.4,.44,1); return s; }
 function person(color,female,name,parent){
   const g=new THREE.Group(); parent.add(g);
   const legs=[-.15,.15].map(x=>{ const p=new THREE.Group(); p.position.set(x,.95,0); g.add(p); cyl(p,.1,.09,.9,0x241c33,0,-.45,0); box(p,.18,.1,.3,0x120c1c,0,-.9,.06); return p; });
@@ -306,18 +305,15 @@ function makeEnvelope(parent){
   box(e,.55,.36,.04,0xfbf3e4,0,0,0,true); ball(e,.07,0x8e2234,0,0,.04);
   return e;
 }
-
 const rihab=person(0xff8fab,true,'',scene);
 const youssef=person(0xc4182f,false,'يوسف',scene);
 const handGlow=glow(youssef.userData.arms[1],0xffd966,.75,0,-.7,0);
 const envelope=makeEnvelope(youssef);
-
-const friendCount=CONFIG.friends.length;
 const friends=CONFIG.friends.map((f,i)=>{
   const g=person(f.color,f.female,f.name,party);
-  // توزيع الأصدقاء بتناسق في الخلف حسب عددهم
-  const x=(i-(friendCount-1)/2)*2.9;
-  g.position.set(x,0,-119);
+  const spread = 2.6;
+  const startX = -((CONFIG.friends.length - 1) * spread) / 2;
+  g.position.set(startX + i * spread, 0, -119);
   g.userData.home=g.position.clone();
   g.userData.env=makeEnvelope(g);
   return g;
@@ -327,20 +323,14 @@ const crowd=Array.from({length:14},(_,i)=>{
   g.position.set(s*(7.2+(i%4<2?0:1.7)),0,-101-Math.floor(i/2)*3); g.rotation.y=-s*Math.PI/2; return g;
 });
 
-/* ---------- صوت (مولّد + أغنيتين تتكرران تلقائياً) ---------- */
-const bgm1 = new Audio(CONFIG.music1); bgm1.loop = true; bgm1.volume = 0.65;
-const bgm2 = new Audio(CONFIG.music2); bgm2.loop = true; bgm2.volume = 0.7;
-function playMusic(which){
-  try {
-    if(which === 1){ bgm2.pause(); bgm2.currentTime = 0; bgm1.play().catch(()=>{}); }
-    else if(which === 2){ bgm1.pause(); bgm2.play().catch(()=>{}); }
-  } catch(e){}
-}
+/* ---------- مؤثرات صوتية ---------- */
 let ac;
 function tone(f,dur,when=0,vol=.12,type='triangle'){ if(!ac)return; const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain(); o.type=type;o.frequency.value=f; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur); }
 function noise(dur,when=0,vol=.2,freq=900){ if(!ac)return; const n=ac.sampleRate*dur|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0); for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3); const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(); s.buffer=b;f.type='bandpass';f.frequency.value=freq;g.gain.value=vol; s.connect(f);f.connect(g);g.connect(ac.destination);s.start(ac.currentTime+when); }
+const noiseCache={};
+function noiseBuf(dur){ if(!noiseCache[dur]){ const n=ac.sampleRate*dur|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0); for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3); noiseCache[dur]=b; } return noiseCache[dur]; }
+function noise(dur,when=0,vol=.2,freq=900){ if(!ac)return; const b=noiseBuf(dur); const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(); s.buffer=b;f.type='bandpass';f.frequency.value=freq;g.gain.value=vol; s.connect(f);f.connect(g);g.connect(ac.destination);s.start(ac.currentTime+when); }
 const applause=()=>{ for(let i=0;i<140;i++) noise(.05,Math.random()*3.5,.25,1200+Math.random()*900); };
-function birthdaySong(){ const N={g:392,a:440,b:494,c:523,d:587,e:659,f:698,G:784}; let t=0; 'g.75 g.25 a1 g1 c1 b2 g.75 g.25 a1 g1 d1 c2 g.75 g.25 G1 e1 c1 b1 a1 f.75 f.25 e1 c1 d1 c2'.split(' ').forEach(n=>{ const d=parseFloat(n.slice(1))*.48; tone(N[n[0]],d*1.4,t,.14); t+=d; }); }
 
 /* ---------- مفرقعات ---------- */
 const bursts=[];
@@ -352,7 +342,31 @@ function firework(x,y,z){
   scene.add(p); bursts.push({p,vel,life:1.6}); noise(.5,0,.35,300+Math.random()*500);
 }
 let fwTimers=[];
-function celebrate(n){ for(let i=0;i<n;i++) fwTimers.push(setTimeout(()=>firework((Math.random()-.5)*14,4+Math.random()*3,-116+Math.random()*9),i*320)); }
+function celebrate(n){ for(let i=0;i<n;i++) fwTimers.push(setTimeout(()=>firework((Math.random()-.5)*14,4+Math.random()*3,shiftZ-116+Math.random()*9),i*320)); }
+
+/* ---------- قصاصات ملونة عند الدخول ---------- */
+const CONF_N=420;
+const conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.11,.18),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),CONF_N);
+const confColors=[0xffd166,0xff6b8b,0x72efdd,0xc9a6ff,0xffffff,0xff9f1c].map(c=>new THREE.Color(c));
+const confData=Array.from({length:CONF_N},(_,i)=>{
+  conf.setColorAt(i,confColors[i%confColors.length]);
+  return {p:V(),v:V(),r:V(),rv:V(),life:0};
+});
+conf.instanceColor.needsUpdate=true;
+conf.frustumCulled=false;
+conf.visible=false;
+scene.add(conf);
+const confDummy=new THREE.Object3D();
+function spawnConfetti(center){
+  conf.visible=true;
+  confData.forEach(c=>{
+    c.p.set(center.x+(Math.random()-.5)*9, center.y+2.5+Math.random()*4.5, center.z+(Math.random()-.5)*7);
+    c.v.set((Math.random()-.5)*3.2, 1.5+Math.random()*2.8, (Math.random()-.5)*3.2);
+    c.r.set(Math.random()*6,Math.random()*6,Math.random()*6);
+    c.rv.set((Math.random()-.5)*8,(Math.random()-.5)*8,(Math.random()-.5)*8);
+    c.life=4+Math.random()*3.5;
+  });
+}
 
 /* ---------- اسمها بالنجوم + صورها تدور ---------- */
 let nameStars, ring;
@@ -361,13 +375,13 @@ function finale(){
   const c=document.createElement('canvas'); c.width=420;c.height=180; const g=c.getContext('2d');
   g.font="bold 120px 'Aref Ruqaa',serif"; g.textAlign='center'; g.textBaseline='middle'; g.direction='rtl'; g.fillStyle='#fff'; g.fillText('رحاب',210,90);
   const d=g.getImageData(0,0,420,180).data, end=[], start=[];
-  for(let y=0;y<180;y+=3)for(let x=0;x<420;x+=3) if(d[(y*420+x)*4+3]>128){ end.push((x-210)/44,(90-y)/44+4.8,-114.5); start.push((Math.random()-.5)*20,Math.random()*9,-122+Math.random()*14); }
+  for(let y=0;y<180;y+=3)for(let x=0;x<420;x+=3) if(d[(y*420+x)*4+3]>128){ end.push((x-210)/44,(90-y)/44+4.8,shiftZ-114.5); start.push((Math.random()-.5)*20,Math.random()*9,shiftZ-122+Math.random()*14); }
   const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(start,3));
   nameStars=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffd978,size:.22,map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
   nameStars.userData.end=end; scene.add(nameStars);
   ring=new THREE.Group(); ring.position.copy(TABLE); party.add(ring);
   frames.filter(f=>f.loaded).forEach((f,i,all)=>{ const a=i/all.length*Math.PI*2; const m=add(ring,new THREE.PlaneGeometry(1.1*f.art.scale.x,1.4*f.art.scale.y),new THREE.MeshBasicMaterial({map:f.mat.map,side:THREE.DoubleSide}),Math.sin(a)*5,3.3,Math.cos(a)*5); m.rotation.y=a; });
-  $('#end').hidden=false; $('#stick').hidden=true; celebrate(24); applause(); birthdaySong();
+  $('#end').hidden=false; $('#stick').hidden=true; celebrate(24); applause();
 }
 
 /* ---------- الحالة ---------- */
@@ -380,7 +394,7 @@ const anyModal=()=>[...document.querySelectorAll('.modal')].some(m=>!m.hidden);
 
 function start(){
   try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); }catch(e){}
-  playMusic(1); // تشغيل الأغنية الأولى من بداية الرحلة
+  playTrack(1);
   const el=document.documentElement;
   if(el.requestFullscreen) el.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});
   $('#gate').classList.add('off'); $('#ui').hidden=false;
@@ -413,8 +427,8 @@ const ray=new THREE.Raycaster();
 function project(v){ const p=v.clone().project(camera); return {x:(p.x+1)/2*innerWidth,y:(1-p.y)/2*innerHeight,front:p.z<1}; }
 function tap(x,y){
   if(phase==='candles'){
-    let best=null,bd=60;
-    candles.forEach(c=>{ if(!c.lit)return; const s=project(c.flame.position), d=Math.hypot(s.x-x,s.y-y); if(d<bd){bd=d;best=c;} });
+    let best=null,bd=90;
+    candles.forEach(c=>{ if(!c.lit)return; const s=project(c.flame.getWorldPosition(V())), d=Math.hypot(s.x-x,s.y-y); if(d<bd){bd=d;best=c;} });
     if(best) blow(best);
   } else if(phase==='museum'){
     ray.setFromCamera({x:x/innerWidth*2-1,y:-y/innerHeight*2+1},camera);
@@ -428,11 +442,11 @@ function blow(c){
   c.lit=false; c.flame.visible=c.halo.visible=false; noise(.35,0,.3,500);
   const left=candles.filter(c=>c.lit).length;
   if(left){ say(`باقي ${left} 🕯️`); return; }
-  say('تمنّي أمنية… 🤍'); birthdaySong(); applause(); celebrate(8);
-  setPhase('giving'); $('#stick').hidden=false; rihab.visible=true; youssef.position.set(-6,0,-106); youssef.visible=true;
+  say('تمنّي أمنية… 🤍'); applause(); celebrate(8);
+  setPhase('giving'); $('#stick').hidden=false; rihab.visible=true; youssef.position.set(-6,0,-106+shiftZ); youssef.visible=true;
 }
 
-/* لمس يدي / الظرف (ليوسف أو للأصدقاء) */
+/* لمس يدي / الظرف */
 const hot=$('#hot');
 hot.onpointerdown=e=>{ e.preventDefault(); if(phase==='ready'){ holding=true; hot.setPointerCapture(e.pointerId); } };
 hot.onpointerup=hot.onpointercancel=hot.onlostpointercapture=()=>holding=false;
@@ -443,10 +457,13 @@ hot.onclick=()=>{
     letterMode='mine';
     showLetter('إلى رحاب','خبّي الرسالة في قلبك');
   } else if(phase==='friends'&&friendStage==='wait'){
-    const info=CONFIG.friends[friendIdx];
+    const f=friends[friendIdx], info=CONFIG.friends[friendIdx];
+    f.userData.env.visible=false;
+    f.userData.arms.forEach(a=>a.rotation.x=0);
+    friendStage='talk';
+    letterMode='friend';
     $('#letterBody').textContent=info.message;
     $('#letterSign').textContent='— '+info.name;
-    letterMode='friend';
     showLetter('إلى رحاب','شكراً 🤍');
   }
 };
@@ -454,19 +471,8 @@ let letterMode='mine';
 function showLetter(to,btn){ $('#letter .to').textContent=to; $('#letterClose').textContent=btn; $('#letter').hidden=false; hot.hidden=true; }
 $('#letterClose').onclick=()=>{
   $('#letter').hidden=true;
-  if(letterMode==='mine'){
-    envelope.visible=false;
-    setPhase('friends');
-    friendIdx=0;
-    friendStage='come';
-    say('');
-  } else {
-    // إخفاء الظرف وإنزال يدي الصديق بعد قراءة الرسالة
-    const f=friends[friendIdx];
-    f.userData.env.visible=false;
-    f.userData.arms.forEach(a=>a.rotation.x=0);
-    friendStage='back';
-  }
+  if(letterMode==='mine'){ envelope.visible=false; setPhase('friends'); friendIdx=0; friendStage='come'; say(''); }
+  else friendStage='back';
 };
 
 /* ---------- الحركة ---------- */
@@ -475,12 +481,12 @@ function walk(p,moving){ const [a,b]=p.userData.legs; const s=moving?Math.sin(T*
 function aroundTable(a,b){
   if(!lightsOn) return b;
   const dx=b.x-a.x, dz=b.z-a.z, len=dx*dx+dz*dz;
-  const k=len?Math.max(0,Math.min(1,((TABLE.x-a.x)*dx+(TABLE.z-a.z)*dz)/len)):0;
-  if(Math.hypot(a.x+dx*k-TABLE.x,a.z+dz*k-TABLE.z)>=2.4) return b;
-  const from=Math.atan2(a.x-TABLE.x,a.z-TABLE.z), to=Math.atan2(b.x-TABLE.x,b.z-TABLE.z);
+  const k=len?Math.max(0,Math.min(1,((TABLE_WORLD.x-a.x)*dx+(TABLE_WORLD.z-a.z)*dz)/len)):0;
+  if(Math.hypot(a.x+dx*k-TABLE_WORLD.x,a.z+dz*k-TABLE_WORLD.z)>=2.4) return b;
+  const from=Math.atan2(a.x-TABLE_WORLD.x,a.z-TABLE_WORLD.z), to=Math.atan2(b.x-TABLE_WORLD.x,b.z-TABLE_WORLD.z);
   const turn=Math.atan2(Math.sin(to-from),Math.cos(to-from));
   const next=from+(turn<0?-.5:.5);
-  return V(TABLE.x+Math.sin(next)*3.1,0,TABLE.z+Math.cos(next)*3.1);
+  return V(TABLE_WORLD.x+Math.sin(next)*3.1,0,TABLE_WORLD.z+Math.cos(next)*3.1);
 }
 function goTo(p,target,dt,speed=2.6){
   if(Math.hypot(target.x-p.position.x,target.z-p.position.z)<.08){ walk(p,false); return true; }
@@ -524,13 +530,13 @@ function update(dt){
     if(near&&phase==='museum'){ setPhase('ready'); say('حطّي يدك على يدي… وخليها 🤍'); }
     if(!near&&phase==='ready'){ setPhase('museum'); say('يوسف يستنى فيك…'); }
     let best=null,bd=3.8;
-    for(const f of frames){ const d=Math.hypot(rihab.position.x-f.x,rihab.position.z-f.z); if(d<bd){bd=d;best=f;} }
+    for(const f of frames){ if(!f.group.visible) continue; const d=Math.hypot(rihab.position.x-f.x,rihab.position.z-f.z); if(d<bd){bd=d;best=f;} }
     if(near)best=null;
-    if(best!==nearFrame){ nearFrame=best; if(best)$('#cap').textContent=best.caption; $('#cap').classList.toggle('show',!!(best&&best.caption)); }
+    if(best!==nearFrame){ nearFrame=best; if(best)$('#cap').textContent=best.caption; $('#cap').classList.toggle('show',!!best); }
     if(phase==='ready'){
       holdP=Math.max(0,Math.min(1,holdP+(holding?dt/1.1:-dt*2)));
       if(holdP>=1){
-        holding=false; holdP=0; setPhase('hand'); say('غمضي على الدنيا… وتبعيني');
+        holding=false; holdP=0; setPhase('hand'); say('');
         $('#stick').hidden=true; $('#cap').classList.remove('show'); handGlow.visible=false; house.visible=true;
         youssef.userData.arms[1].rotation.x=0; youssef.position.set(.55,0,museumEndZ); rihab.position.set(-.55,0,museumEndZ); yaw=0; pitch=.12;
         [392,523,659,784].forEach((f,i)=>tone(f,1.2,i*.18));
@@ -544,7 +550,7 @@ function update(dt){
     const dim=Math.max(.2,Math.min(1,(zLocal+92)/28)); hemi.intensity=.85*dim; lamp.intensity=.7*dim;
     const d=4.6; camPos.set(curve(zLocal+d*Math.cos(yaw))*.8+Math.sin(yaw)*1.6, 3.1+pitch*2, z+Math.cos(yaw)*d);
     camera.position.lerp(camPos,.15); camera.lookAt(cx-Math.sin(yaw)*3,1.8-pitch,z-Math.cos(yaw)*3);
-    if(zLocal<-72&&zLocal>-73) say('ما تخافيش، أنا معاك');
+    if(zLocal<-72&&zLocal>-73) say('متخافيش قاع رانا خايفين');
     if(!moving){
       holdArms(false); youssef.userData.arms[1].rotation.z=0; setPhase('dark'); rihab.position.x=0; yaw=0; pitch=.1;
       say('هنا نخليك… كمّلي وحدك 🕹️'); $('#stick').hidden=false; $('#dark').style.opacity=.55;
@@ -559,7 +565,8 @@ function update(dt){
       setPhase('party'); party.visible=true; house.visible=false; lightsOn=true; hemi.intensity=1; lamp.intensity=.9;
       scene.background.set(0x140c2e); scene.fog.color.set(0x140c2e);
       follow(5.5,3.2,9,-122+shiftZ,-95.4+shiftZ,true);
-      setTimeout(()=>{ $('#dark').style.transition='opacity .25s'; $('#dark').style.opacity=0; say('مفاجأة!! 🎉 قرّبي للطاولة'); applause(); celebrate(14); },900);
+      spawnConfetti(V(rihab.position.x,1.5,rihab.position.z-4));
+      setTimeout(()=>{ $('#dark').style.transition='opacity .25s'; $('#dark').style.opacity=0; say('مفاجأة!! 🎉 قرّبي للطاولة'); applause(); },900);
     }
   } else {
     const free=phase!=='finale'&&phase!=='candles';
@@ -570,10 +577,8 @@ function update(dt){
     else if(phase==='candles'){ camera.position.lerp(camPos.set(0,3.6,TABLE_WORLD.z+2.7),.08); camera.lookAt(0,2.15,TABLE_WORLD.z); yaw=0; }
     else follow(5.5,3.2,9,-122+shiftZ,-95.4+shiftZ);
     if(phase==='party'&&rihab.position.distanceTo(TABLE_WORLD)<3.3){
-      setPhase('candles');
-      $('#stick').hidden=true;
-      playMusic(2); // تغيير الأغنية تلقائياً إلى الثانية عند الوصول للطارطة
-      say('المسي الشموع وحدة وحدة باش تطفيهم 🕯️');
+      playTrack(2);
+      setPhase('candles'); $('#stick').hidden=true; say('المسي الشموع وحدة وحدة باش تطفيهم 🕯️');
     }
     if(phase==='giving'){
       const spot=V(rihab.position.x+(rihab.position.x>0?-1.4:1.4),0,rihab.position.z);
@@ -590,32 +595,35 @@ function update(dt){
     }
     if(phase==='friends'){
       const f=friends[friendIdx], info=CONFIG.friends[friendIdx];
+      const fWorld=f.position.clone().add(party.position);
+      const homeLocal=f.userData.home;
       if(friendStage==='come'){
         const spot=V(rihab.position.x+(rihab.position.x>0?-1.4:1.4),0,rihab.position.z-.2); pushOut(spot,TABLE_WORLD,2.6);
-        say(info.female ? `${info.name} جاية عندك…` : `${info.name} جاي عندك…`);
-        // يظهر الظرف وهو قادم باتجاه رحاب
-        f.userData.env.visible=true;
-        f.userData.arms.forEach(a=>a.rotation.x=-1.2);
-        const there=goTo(f,spot,dt,3.4); pushOut(f.position,TABLE_WORLD,2.4);
+        say(`${info.name} جاية عندك…`.replace('anes جاية','anes جاي'));
+        const targetLocal = spot.clone().sub(party.position);
+        const there=goTo(f,targetLocal,dt,3.4); pushOut(f.position,TABLE,2.4);
         if(there||clockPhase>7){
           friendStage='wait';
+          f.rotation.y=Math.atan2(rihab.position.x-fWorld.x,rihab.position.z-fWorld.z);
           walk(f,false);
-          say(`خذي الرسالة من يد ${info.name} 💌`);
+          f.userData.env.visible=true;
+          f.userData.arms.forEach(a=>a.rotation.x=-1.2);
+          say(`اضغطي على الظرف لي عند ${info.name} 💌`);
         }
       } else if(friendStage==='wait'){
-        // يلتفت الصديق باتجاه رحاب منتظراً ضغطها على الظرف
-        f.rotation.y=Math.atan2(rihab.position.x-f.position.x,rihab.position.z-f.position.z);
+        f.rotation.y=Math.atan2(rihab.position.x-fWorld.x,rihab.position.z-fWorld.z);
         walk(f,false);
-        f.userData.arms.forEach(a=>a.rotation.x=-1.2);
       } else if(friendStage==='back'){
-        const there=goTo(f,f.userData.home,dt,4); pushOut(f.position,TABLE_WORLD,2.4);
-        if(there||f.position.distanceTo(rihab.position)>3.5){
+        f.userData.env.visible=false;
+        f.userData.arms.forEach(a=>a.rotation.x=0);
+        const there=goTo(f,homeLocal,dt,4); pushOut(f.position,TABLE,2.4);
+        if(there||fWorld.distanceTo(rihab.position)>3.5){
           if(++friendIdx>=friends.length) finale(); else { friendStage='come'; clockPhase=0; }
         }
       }
-      friends.forEach((g,i)=>{ if(i<friendIdx){ if(goTo(g,g.userData.home,dt,3.4)) g.rotation.y=0; pushOut(g.position,TABLE_WORLD,2.4); } });
+      friends.forEach((g,i)=>{ if(i<friendIdx){ if(goTo(g,g.userData.home,dt,3.4)) g.rotation.y=0; pushOut(g.position,TABLE,2.4); } });
     }
-    if(phase==='finale') friends.forEach(g=>{ if(goTo(g,g.userData.home,dt,3.4)) g.rotation.y=0; pushOut(g.position,TABLE_WORLD,2.4); });
+    if(phase==='finale') friends.forEach(g=>{ if(goTo(g,g.userData.home,dt,3.4)) g.rotation.y=0; pushOut(g.position,TABLE,2.4); });
   }
   lamp.position.set(rihab.position.x,4,rihab.position.z+1);
 
@@ -632,6 +640,26 @@ function update(dt){
     b.vel.forEach((v,j)=>{ v.y-=2.5*dt; v.multiplyScalar(1-dt); a.array[j*3]+=v.x*dt; a.array[j*3+1]+=v.y*dt; a.array[j*3+2]+=v.z*dt; });
     a.needsUpdate=true; b.p.material.opacity=Math.max(0,b.life);
     if(b.life<=0){ scene.remove(b.p); b.p.geometry.dispose(); b.p.material.dispose(); bursts.splice(i,1); }
+  }
+  if(conf.visible){
+    let anyAlive=false;
+    for(let i=0;i<CONF_N;i++){
+      const c=confData[i];
+      if(c.life>0){
+        anyAlive=true; c.life-=dt;
+        c.v.y-=3.2*dt; c.v.x*=(1-dt*.4); c.v.z*=(1-dt*.4);
+        c.p.addScaledVector(c.v,dt);
+        c.r.x+=c.rv.x*dt; c.r.y+=c.rv.y*dt; c.r.z+=c.rv.z*dt;
+        if(c.p.y<0.05){ c.p.y=0.05; c.v.set(0,0,0); c.rv.set(0,0,0); }
+        confDummy.position.copy(c.p);
+        confDummy.rotation.set(c.r.x,c.r.y,c.r.z);
+        confDummy.scale.setScalar(Math.min(1,c.life));
+      } else confDummy.scale.setScalar(0);
+      confDummy.updateMatrix();
+      conf.setMatrixAt(i,confDummy.matrix);
+    }
+    conf.instanceMatrix.needsUpdate=true;
+    if(!anyAlive) conf.visible=false;
   }
 
   /* دائرة اللمس فوق اليد أو الظرف (ليوسف أو للأصدقاء) */
