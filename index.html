@@ -79,7 +79,7 @@ input{width:100%;max-width:260px;margin:14px auto;display:block;padding:.6em 1em
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-(()=>{
+(async()=>{
 'use strict';
 /* ================== CONFIG: عدّل هنا ================== */
 const CONFIG = {
@@ -107,7 +107,7 @@ const CONFIG = {
   // قائمة الأصدقاء مع رسائلهم
   friends: [
     { name:'anes',       color:0x2f7fb5, female:false, message:"Weeee rihabooo😁 j'espère que tu vas bien nchlh , w bghit ngholk bli fi had nhar zadt afdl haja f denya w li hya ntiya 🥹❤️\nBon anniversaire mon amour 💘 w 3o9oba l 100ans inch'alleh w ntmnalk lkhir w nchlh twsli win rki baghya w th99i holmk 💖🙈 w rby ytwllna fi omrk w ykhlik lina psq bla bik mn9douch n3icho ayayaya😔❤️ ay vrai nbghik w nmout alik w n3chk fik g3 chkyn w nty l3mour w lkdba w aynya w nty klch 😍🫶 aya je t'aime blbn ba3ooooo🫠✨️" },
-    { name:'israa',      color:0xb15fa8, female:true,  message:'[ رسالة israa تجي هنا ]' },
+    { name:'israa',      color:0xb15fa8, female:true,  message:"Joyeux anniversaire ma princesse Rihabouuu  À tes 100 ans inchallah  Rabi ykhalik liya w ytwal fi 3omrek w rabi yhafdek men wlad lhram w yfarhek Nchallah ta vie sera aussi belle que ton cœur Je veux que tu saches que je t’aime énormément et que je n’oublierai jamais tous les beaux moments qu’on a passés ensemble l’année dernière. Nos fous rires nos délires et tous ces souvenirs me manquent tellement Tu es une personne précieuse pour moi et je te souhaite tout le bonheur du monde Profite de ta journée ma belle tu mérites le meilleur Je t’aime forttt 🥹💋💋💋💋💋💋tu me manque vraiment 🫀🫀🫶🏻🫶🏻" },
     { name:'israa khti', color:0x2fa58e, female:true,  message:'[ رسالة israa khti تجي هنا ]' },
     { name:'ouissal',    color:0xe57a9b, female:true,  message:"Happy 16th Birthday to my sweetest girl! 🎀💗 I hope your 16th year is filled with endless happiness, beautiful memories, laughter, and everything your heart wishes for. You deserve all the love and beautiful things in this world. I'm so lucky to have you in my life. Stay happy, keep shining, and never stop being the lovely person you are. Love you so much! 🥹💕🌷🦢✨" }
   ]
@@ -178,6 +178,13 @@ function glow(p,color,size,x,y,z){ const s=new THREE.Sprite(new THREE.SpriteMate
 
 const museum=new THREE.Group(), house=new THREE.Group(), party=new THREE.Group();
 scene.add(museum,house,party); house.visible=party.visible=false;
+
+/* ---------- صور إضافية تلقائياً: rihab15.jpg , rihab16.jpg ... حتى rihab100.jpg (بدون رقم 10) ---------- */
+const listed = new Set(CONFIG.photos.map(p=>p[0]));
+const extra = await Promise.all(Array.from({length:100},(_,i)=>i+1)
+  .filter(n=>n!==10 && !listed.has(`rihab${n}.jpg`))
+  .map(n=>new Promise(done=>{ const img=new Image(), file=`rihab${n}.jpg`; img.onload=()=>done([file,'']); img.onerror=()=>done(null); img.src=file; })));
+CONFIG.photos.push(...extra.filter(Boolean));
 
 /* ---------- حساب طول المتحف تلقائياً ليتسع حتى 100 صورة ---------- */
 const photoRows = Math.max(7, Math.ceil(CONFIG.photos.length / 2));
@@ -259,6 +266,9 @@ for(let row=0;row<4;row++) for(let i=0;i<=20;i++){
 }
 const TABLE=V(0,0,-111);
 const TABLE_WORLD=V(0,0,-111 + shiftZ);
+/* الطاولة: سطح + مفرش + رجل + قاعدة */
+cyl(party,1.25,1.25,.08,0xfff1d6,0,1.235,TABLE.z); cyl(party,1.26,1.32,.24,0x8e2234,0,1.08,TABLE.z);
+cyl(party,.14,.18,1.1,0xc98443,0,.6,TABLE.z); cyl(party,.6,.7,.1,0xc98443,0,.07,TABLE.z);
 cyl(party,.8,.82,.45,0xff8fab,0,1.5,TABLE.z); cyl(party,.58,.6,.4,0xfff1d6,0,1.92,TABLE.z);
 for(let i=0;i<14;i++){ const a=i/14*Math.PI*2; ball(party,.07,0x8e2234,Math.cos(a)*.73,1.74,TABLE.z+Math.sin(a)*.73); }
 const candles=[0,1,2,3,4].map(i=>{
@@ -516,7 +526,7 @@ function update(dt){
     let best=null,bd=3.8;
     for(const f of frames){ const d=Math.hypot(rihab.position.x-f.x,rihab.position.z-f.z); if(d<bd){bd=d;best=f;} }
     if(near)best=null;
-    if(best!==nearFrame){ nearFrame=best; if(best)$('#cap').textContent=best.caption; $('#cap').classList.toggle('show',!!best); }
+    if(best!==nearFrame){ nearFrame=best; if(best)$('#cap').textContent=best.caption; $('#cap').classList.toggle('show',!!(best&&best.caption)); }
     if(phase==='ready'){
       holdP=Math.max(0,Math.min(1,holdP+(holding?dt/1.1:-dt*2)));
       if(holdP>=1){
