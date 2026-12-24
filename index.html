@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#06181c">
-<title>✦ متحف اشتيامال ✦</title>
+<title>✦ عالم رحاب ✦</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--gold:#e9b872;--cream:#fff1d6;--glass:rgba(6,30,34,.72);--line:rgba(233,184,114,.4)}
@@ -261,6 +261,19 @@ for(let row=0;row<4;row++) for(let i=0;i<=20;i++){
   const x=-10+i, y=6.6-Math.sin(i/20*Math.PI)*1.3, z=-99-row*7, c=bulbColors[(i+row)%4];
   ball(party,.09,c,x,y,z,true); if(i%2===0) glow(party,c,.9,x,y,z);
 }
+/* ---------- 16 ببالونات ذهبية على حيط القاعة ---------- */
+const age=new THREE.Group(); age.position.set(0,2.5,-123.35); age.scale.setScalar(1.7); party.add(age);
+{
+  const gold=new THREE.MeshPhongMaterial({color:0xffc83d,emissive:0x6b4a00,specular:0xffffff,shininess:90});
+  const geo=new THREE.SphereGeometry(.27,18,14);
+  const at=(x,y)=>add(age,geo,gold,x,y,0);
+  const line=(x1,y1,x2,y2,n)=>{ for(let i=0;i<=n;i++) at(x1+(x2-x1)*i/n,y1+(y2-y1)*i/n); };
+  line(-1.4,0,-1.4,3,9); line(-2.15,2.35,-1.68,2.8,2); /* 1 */
+  for(let i=0;i<16;i++){ const a=i/16*Math.PI*2; at(1.2+Math.cos(a)*.95,.95+Math.sin(a)*.95); } /* 6 */
+  for(let i=1;i<=7;i++){ const t=i/7,u=1-t; at(u*u*.25+2*u*t*.35+t*t*1.85, u*u*.95+2*u*t*2.9+t*t*3); }
+  [[-1.4,3],[1.85,3],[1.2,0],[-1.4,0]].forEach(([x,y])=>glow(age,0xffd966,1.6,x,y,.3));
+}
+
 const TABLE=V(0,0,-111);
 const TABLE_WORLD=V(0,0,-111 + shiftZ);
 cyl(party,1.25,1.25,.08,0xfff1d6,0,1.235,TABLE.z); cyl(party,1.26,1.32,.24,0x8e2234,0,1.08,TABLE.z);
@@ -368,7 +381,7 @@ function celebrate(n){ for(let i=0;i<n;i++) fwTimers.push(setTimeout(()=>firewor
 /* ---------- اسمها بالنجوم + صورها تدور ---------- */
 let nameStars, ring;
 function finale(){
-  setPhase('finale'); say('');
+  setPhase('finale'); say(''); age.visible=false; /* باش يبان اسمها بالنجوم */
   const c=document.createElement('canvas'); c.width=420;c.height=180; const g=c.getContext('2d');
   g.font="bold 120px 'Aref Ruqaa',serif"; g.textAlign='center'; g.textBaseline='middle'; g.direction='rtl'; g.fillStyle='#fff'; g.fillText('رحاب',210,90);
   const d=g.getImageData(0,0,420,180).data, end=[], start=[];
@@ -387,7 +400,7 @@ function finale(){
 /* ---------- الحالة ---------- */
 let phase='gate', yaw=0, pitch=.12, joy={x:0,y:0}, keys={}, nearFrame=null, clockPhase=0, holding=false, holdP=0;
 let friendIdx=0, friendStage='', stepT=0, lightsOn=false;
-const places={museum:'🏛️ متحف الذكريات',ready:'🏛️ متحف الذكريات',hand:'',dark:'🌑 …',party:'🎉 الحفل',candles:'🎂 الشموع',giving:'💌 رسالتي',friends:'🤍 أصحابك',finale:'✦ ليلتك'};
+const places={museum:'✨ ذكرياتنا',ready:'✨ ذكرياتنا',hand:'',dark:'🌑 …',party:'🎉 الحفل',candles:'🎂 الشموع',giving:'💌 رسالتي',friends:'🤍 أصحابك',finale:'✦ ليلتك'};
 const say=t=>$('#hint').textContent=t;
 function setPhase(p){ phase=p; clockPhase=0; $('#place').textContent=places[p]||''; }
 const anyModal=()=>[...document.querySelectorAll('.modal')].some(m=>!m.hidden);
