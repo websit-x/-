@@ -68,7 +68,7 @@ input{width:100%;max-width:260px;margin:14px auto;display:block;padding:.6em 1em
 
 <div class="modal" id="letter" hidden><div class="card">
   <div class="paper"><div class="to">إلى رحاب</div><div class="body" id="letterBody" dir="auto"></div><div class="sign" id="letterSign"></div></div>
-  <button class="btn" id="letterClose">خبّي الرسالة في قلبك</button>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="letterClose">خبّي الرسالة في قلبك</button><button class="btn" id="hugBtn" hidden>عناق 🫂</button></div>
 </div></div>
 
 <div class="modal" id="photo" hidden><div class="card"><img alt=""><p class="big" style="font-size:1.2rem"></p><button class="btn">رجوع</button></div></div>
@@ -89,18 +89,18 @@ const CONFIG = {
     ['rihab4.jpg','اجمل ضحكة تشوفها في نهارك تصويرة هادي غير نشوفها مورال يطلع للبلافون'],
     ['rihab5.jpg','رحاب لي متبغيش تصاوير ههه'],
     ['rihab6.jpg','هادا مانبغي تقطر بزين بدون تصنع'],
-    ['rihab7.jpg','تقرا غايا مربيا ششابة ماخصك والو ابار يوسف ههه'],
+    ['rihab7.jpg','تقرا غايا مربيا ششابة ماخصك والو ابار Chikor ههه'],
     ['rihab8.jpg','هنا عرفت بلي كاينا وحدا في حياتي جامي تتعوض ولا نقد نلقا كيفها'],
     ['rihab9.jpg','هادي والله معلابالي ههه'],
     ['rihab11.jpg','تحميرا لي تخليك تعجبيني كتر ملي تخوفي 😂'],
     ['rihab12.jpg','صورة جماعية'],
     ['rihab13.jpg','اكثر تصويرا نستحملها'],
-    ['rihab14.jpg','اجمل ما صور يوسف 😂😂']
+    ['rihab14.jpg','اجمل ما صور Chikor 😂😂']
   ],
-  letter: '[ رسالة يوسف تجي هنا ]',
-  sign: '— Chikor (يوسف)',
+  letter: '[ رسالة Chikor تجي هنا ]',
+  sign: '— Chikor',
   friends: [
-    { name:'anes',       color:0x2f7fb5, female:false, message:"Weeee rihabooo😁 j'espère que tu vas bien nchlh , w bghit ngholk bli fi had nhar zadt afdl haja f denya w li hya ntiya 🥹❤️\nBon anniversaire mon amour 💘 w 3o9oba l 100ans inch'alleh w ntmnalk lkhir w nchlh twsli win rki baghya w th99i holmk 💖🙈 w rby ytwllna fi omrk w ykhlik lina psq bla bik mn9douch n3icho ayayaya😔❤️ ay vrai nbghik w nmout alik w n3chk fik g3 chkyn w nty l3mour w lkdba w aynya w nty klch 😍🫶 aya je t'aime blbn ba3ooooo🫠✨️" },
+    { name:'anes',       color:0xf3f3ee, female:false, message:"Weeee rihabooo😁 j'espère que tu vas bien nchlh , w bghit ngholk bli fi had nhar zadt afdl haja f denya w li hya ntiya 🥹❤️\nBon anniversaire mon amour 💘 w 3o9oba l 100ans inch'alleh w ntmnalk lkhir w nchlh twsli win rki baghya w th99i holmk 💖🙈 w rby ytwllna fi omrk w ykhlik lina psq bla bik mn9douch n3icho ayayaya😔❤️ ay vrai nbghik w nmout alik w n3chk fik g3 chkyn w nty l3mour w lkdba w aynya w nty klch 😍🫶 aya je t'aime blbn ba3ooooo🫠✨️" },
     { name:'israa',      color:0xb15fa8, female:true,  message:"Joyeux anniversaire ma princesse Rihabouuu  À tes 100 ans inchallah  Rabi ykhalik liya w ytwal fi 3omrek w rabi yhafdek men wlad lhram w yfarhek Nchallah ta vie sera aussi belle que ton cœur Je veux que tu saches que je t’aime énormément et que je n’oublierai jamais tous les beaux moments qu’on a passés ensemble l’année dernière. Nos fous rires nos délires et tous ces souvenirs me manquent tellement Tu es une personne précieuse pour moi et je te souhaite tout le bonheur du monde Profite de ta journée ma belle tu mérites le meilleur Je t’aime forttt 🥹💋💋💋💋💋💋tu me manque vraiment 🫀🫀🫶🏻🫶🏻" },
     { name:'israa khti', color:0x2fa58e, female:true,  tag:'✨حطاب مقسم الشمس ✨', message:"Wiii rihab 5tiii chaba 🥹bghit ngolk bali ta7ya nti ana vri nbghik🙂‍↕️ Malgré ndalo ndabzo Mais nti ajmal w afdal 7aja sratli f7yati wlah marani nzid 3liha wsm7ili ila kach nhar z3afti mni mais ana vri nmooooooot 3lik lmohim joyeux anniversaire, mon amour 3o9oba l100 3am nchalh thali fi ro7k 💋✨️🎀" },
     { name:'ouissal',    color:0xe57a9b, female:true,  message:"Happy 16th Birthday to my sweetest girl! 🎀💗 I hope your 16th year is filled with endless happiness, beautiful memories, laughter, and everything your heart wishes for. You deserve all the love and beautiful things in this world. I'm so lucky to have you in my life. Stay happy, keep shining, and never stop being the lovely person you are. Love you so much! 🥹💕🌷🦢✨" },
@@ -318,7 +318,10 @@ function person(color,female,name,parent,sub){
   const hc=female?0x2a161a:0x17101c;
   add(g,new THREE.SphereGeometry(.29,16,12,0,Math.PI*2,0,Math.PI*.55),mat(hc),0,2.11,-.025).rotation.x=-.25;
   if(female) ball(g,.25,hc,0,1.91,-.12).scale.set(1.05,1.35,.7);
-  [-.09,.09].forEach(x=>ball(g,.032,0x1a1010,x,2.09,.255,true));
+  [-.09,.09].forEach(x=>{ ball(g,.046,0xffffff,x,2.09,.238,true).scale.z=.55; ball(g,.028,0x2a1810,x,2.088,.262,true).scale.z=.5; ball(g,.008,0xffffff,x-.01,2.1,.277,true); box(g,.085,.016,.02,hc,x,2.165,.25,true).rotation.z=x<0?.08:-.08; });
+  ball(g,.028,0xe6ac8e,0,2.04,.27);
+  if(female){ [-.16,.16].forEach(x=>ball(g,.03,0xf09a9a,x,2.015,.215,true).scale.set(1.2,.7,.4)); [-.23,.23].forEach(x=>ball(g,.09,hc,x,1.95,.04).scale.set(.7,2,.8)); add(g,new THREE.TorusGeometry(.245,.028,8,28),mat(0xfff1d6),0,1.36,0).rotation.x=Math.PI/2; }
+  else { add(g,new THREE.TorusGeometry(.11,.028,8,24),mat(0xfff1d6),0,1.8,0).rotation.x=Math.PI/2; add(g,new THREE.TorusGeometry(.24,.025,8,28),mat(0x17101c),0,.9,0).rotation.x=Math.PI/2; }
   add(g,new THREE.TorusGeometry(.075,.012,6,12,Math.PI),mat(0x8e2234,true),0,1.99,.255).rotation.z=Math.PI;
   const arms=[-.34,.34].map(x=>{ const p=new THREE.Group(); p.position.set(x,1.68,0); g.add(p); cyl(p,.065,.055,.66,color,0,-.33,0); ball(p,.075,0xf0c3a4,0,-.7,0); return p; });
   if(name){ const l=label(name,sub); l.position.y=sub?2.82:2.7; g.add(l); }
@@ -399,7 +402,25 @@ function buildRihab(){
   g.userData={legs,arms}; return g;
 }
 const rihab=buildRihab();
-const youssef=person(0xc4182f,false,'يوسف',scene);
+/* بدلة رسمية: لون الجاكيت والسروال + قميص + ياقة + بابيون */
+function suit(p,color,shirt,lapel,tie){
+  const tri=(pts,c,z)=>{ const sh=new THREE.Shape(); pts.forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1])); add(p,new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}),0,0,z); };
+  p.userData.legs.forEach(l=>{ l.children[0].material=mat(color); });
+  tri([[-.13,1.76],[.13,1.76],[0,1.32]],shirt,.302);
+  [-1,1].forEach(k=>tri([[k*.13,1.76],[k*.2,1.68],[0,1.3]],lapel,.305));
+  [-1,1].forEach(k=>tri([[0,1.715],[k*.1,1.765],[k*.1,1.665]],tie,.315));
+  ball(p,.026,tie,0,1.715,.32);
+  [1.22,1.08].forEach(y=>ball(p,.022,lapel,0,y,.27,true));
+  ball(p,.045,0xc4182f,.17,1.56,.27); /* وردة */
+}
+/* chikor: بدلة سوداء وشعر مسرح للوراء */
+const youssef=person(0x16161b,false,'Chikor',scene);
+suit(youssef,0x16161b,0xfdfbf6,0x34343d,0x9c1531);
+{
+  const h=0x140d18;
+  [-.14,-.07,0,.07,.14].forEach(x=>{ const m=ball(youssef,.07,h,x,2.355-Math.abs(x)*.35,-.01); m.scale.set(.65,.6,2.9); m.rotation.x=-.12; });
+  [-.245,.245].forEach(x=>ball(youssef,.07,h,x,2.16,-.02).scale.set(.6,1.5,1.2));
+}
 const handGlow=glow(youssef.userData.arms[1],0xffd966,.75,0,-.7,0);
 const envelope=makeEnvelope(youssef);
 
@@ -410,6 +431,14 @@ const friends=CONFIG.friends.map((f,i)=>{
   g.position.set(x,0,-119);
   g.userData.home=g.position.clone();
   g.userData.env=makeEnvelope(g);
+  if(f.name==='anes'){ /* بدلة بيضاء وشعر كيرلي */
+    suit(g,f.color,0xdfe8f6,0xcfcfc8,0x16161b);
+    mat(f.color).emissive.set(0x6b6b67); /* باش يبان أبيض حقيقي */
+    for(let row=0;row<4;row++){ const el=.25+row*.36, n=[15,12,8,3][row];
+      for(let k=0;k<n;k++){ const a=k/n*Math.PI*2+row*.4, x=Math.sin(a)*Math.cos(el)*.285, z=Math.cos(a)*Math.cos(el)*.285, y=2.11+Math.sin(el)*.285;
+        if(z>.15&&y<2.27) continue; /* الوجه يبقى باين */
+        ball(g,.078,0x2a1a12,x,y,z-.025); } }
+  }
   return g;
 });
 const crowd=Array.from({length:14},(_,i)=>{
@@ -524,7 +553,7 @@ function blow(c){
   const left=candles.filter(c=>c.lit).length;
   if(left){ say(`باقي ${left} 🕯️`); return; }
   say('تمنّي أمنية… 🤍'); birthdaySong(); applause(); celebrate(8);
-  setPhase('giving'); $('#stick').hidden=false; rihab.visible=true; youssef.position.set(-6,0,-106+shiftZ); youssef.visible=true;
+  setPhase('giving'); $('#stick').hidden=true; rihab.visible=true; rihab.position.set(0,0,STAGE+shiftZ); rihab.rotation.y=Math.PI; walk(rihab,false); youssef.position.set(-5,0,-107+shiftZ); youssef.visible=true;
 }
 
 /* لمس يدي / الظرف */
@@ -536,17 +565,22 @@ hot.onclick=()=>{
     $('#letterBody').textContent=CONFIG.letter;
     $('#letterSign').textContent=CONFIG.sign;
     letterMode='mine';
+    $('#hugBtn').hidden=true;
     showLetter('إلى رحاب','خبّي الرسالة في قلبك');
   } else if(phase==='friends'&&friendStage==='wait'){
     const info=CONFIG.friends[friendIdx];
     $('#letterBody').textContent=info.message;
     $('#letterSign').textContent='— '+info.name+(info.tag?` (${info.tag})`:'');
     letterMode='friend';
+    $('#hugBtn').hidden=!info.female;
     showLetter('إلى رحاب','شكراً 🤍');
   }
 };
 let letterMode='mine';
 function showLetter(to,btn){ $('#letter .to').textContent=to; $('#letterClose').textContent=btn; $('#letter').hidden=false; hot.hidden=true; }
+$('#hugBtn').onclick=()=>{
+  $('#letter').hidden=true; friends[friendIdx].userData.env.visible=false; friendStage='hug'; clockPhase=0; say('');
+};
 $('#letterClose').onclick=()=>{
   $('#letter').hidden=true;
   if(letterMode==='mine'){
@@ -565,6 +599,10 @@ $('#letterClose').onclick=()=>{
 
 /* ---------- الحركة ---------- */
 let T=0;
+const STAGE=-105; /* فين توقف رحاب باش تستقبل الرسائل */
+const look2=(p,x,z)=>{ p.rotation.y=Math.atan2(x-p.position.x,z-p.position.z); };
+const heart=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex(96,96,c=>{ c.font='72px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('💗',48,52); }),transparent:true,depthWrite:false}));
+heart.scale.set(.6,.6,1); heart.visible=false; scene.add(heart);
 function walk(p,moving){ const [a,b]=p.userData.legs; const s=moving?Math.sin(T*9)*.5:0; a.rotation.x+=(s-a.rotation.x)*.3; b.rotation.x+=(-s-b.rotation.x)*.3; }
 function aroundTable(a,b,C){
   if(!lightsOn) return b;
@@ -619,7 +657,7 @@ function update(dt){
     youssef.userData.arms[1].rotation.x=near?-1.15:0;
     handGlow.scale.setScalar(.7+Math.sin(T*5)*.2);
     if(near&&phase==='museum'){ setPhase('ready'); say('حطّي يدك على يدي… وخليها 🤍'); }
-    if(!near&&phase==='ready'){ setPhase('museum'); say('يوسف يستنى فيك…'); }
+    if(!near&&phase==='ready'){ setPhase('museum'); say('Chikor يستنى فيك…'); }
     let best=null,bd=3.8;
     for(const f of frames){ if(!f.group.visible)continue; const d=Math.hypot(rihab.position.x-f.x,rihab.position.z-f.z); if(d<bd){bd=d;best=f;} }
     if(near)best=null;
@@ -660,11 +698,14 @@ function update(dt){
       $('#dark').style.transition='opacity .25s'; $('#dark').style.opacity=0; say(''); applause(); celebrate(14);
     }
   } else {
-    const free=phase!=='candles';
-    if(free) control(dt,[-6,6,-116+shiftZ,-97+shiftZ]); else walk(rihab,false);
-    pushOut(rihab.position,TABLE_WORLD,2.95);
+    const letters=phase==='giving'||phase==='friends';
+    if(phase!=='candles'&&!letters) control(dt,[-6,6,-116+shiftZ,-97+shiftZ]); else walk(rihab,false);
+    if(!letters) pushOut(rihab.position,TABLE_WORLD,2.95);
     rihab.visible=phase!=='candles';
     if(phase==='candles'){ camera.position.lerp(camPos.set(0,3.6,TABLE_WORLD.z+2.7),.08); camera.lookAt(0,2.15,TABLE_WORLD.z); yaw=0; }
+    else if(letters){ /* كاميرا ثابتة من الجنب */
+      const rz=rihab.position.z, k=Math.max(1,1.35/camera.aspect)*(friendStage==='hug'&&phase==='friends'?.82:1);
+      camera.position.lerp(camPos.set(3.9*k,1.9+.9*k,rz-.65+1.9*k),.06); camAim.lerp(_spotV.set(0,1.45,rz-.65),.1); camera.lookAt(camAim); yaw=0; }
     else follow(phase==='finale'?7.5:5.5, phase==='finale'?3.4:3.2, 9, -122+shiftZ, -95.4+shiftZ);
     if(phase==='party'&&rihab.position.distanceTo(TABLE_WORLD)<3.5){
       setPhase('candles');
@@ -673,48 +714,48 @@ function update(dt){
       say('المسي الشموع وحدة وحدة باش تطفيهم 🕯️');
     }
     if(phase==='giving'){
-      const spot=V(rihab.position.x+(rihab.position.x>0?-1.4:1.4),0,rihab.position.z);
-      pushOut(spot,TABLE_WORLD,3.05); pushOut(youssef.position,TABLE_WORLD,2.95);
-      if(clockPhase>2.5&&goTo(youssef,spot,dt)){
-        youssef.rotation.y=Math.atan2(rihab.position.x-youssef.position.x,rihab.position.z-youssef.position.z);
+      _spotV.set(0,0,rihab.position.z-1.4);
+      if(clockPhase>1.5&&goTo(youssef,_spotV,dt)){
+        look2(youssef,rihab.position.x,rihab.position.z);
         if(!envelope.visible){ envelope.visible=true; say('خذي الرسالة من يدي 💌'); }
         youssef.userData.arms.forEach(a=>a.rotation.x=-1.2);
       }
     }
-    if(phase==='friends'||phase==='finale'){
+    if(phase==='friends'||phase==='finale'){ /* يوسف يبقى بعيد ويشوف فيها */
       youssef.userData.arms.forEach(a=>a.rotation.x=0);
-      goTo(youssef,V(-4.2,0,-114+shiftZ),dt);
+      if(goTo(youssef,V(-4.2,0,-114+shiftZ),dt)) look2(youssef,rihab.position.x,rihab.position.z);
     }
+    const rx=rihab.position.x, rzL=rihab.position.z-shiftZ; /* مكانها داخل القاعة */
     if(phase==='friends'){
-      const f=friends[friendIdx], info=CONFIG.friends[friendIdx];
-      f.getWorldPosition(_fWorld);
-      const homeLocal=f.userData.home;
+      const f=friends[friendIdx], info=CONFIG.friends[friendIdx], arms=f.userData.arms;
       if(friendStage==='come'){
-        _spotV.set(rihab.position.x+(rihab.position.x>0?-1.4:1.4),0,rihab.position.z-.2); pushOut(_spotV,TABLE_WORLD,3.05);
-        say(`${info.name} جاية عندك…`.replace('anes جاية','anes جاي'));
-        _targetLocal.copy(_spotV).sub(party.position);
-        const there=goTo(f,_targetLocal,dt,3.4); pushOut(f.position,TABLE,2.95);
-        if(there||clockPhase>7){
-          friendStage='wait';
-          f.rotation.y=Math.atan2(rihab.position.x-_fWorld.x,rihab.position.z-_fWorld.z);
-          walk(f,false);
-          f.userData.env.visible=true;
-          f.userData.arms.forEach(a=>a.rotation.x=-1.2);
-          say(`اضغطي على الظرف لي عند ${info.name} 💌`);
-        }
+        say(`${info.name} ${info.female?'جاية':'جاي'} عندك…`);
+        f.userData.env.visible=true; arms.forEach(a=>a.rotation.set(-1.2,0,0));
+        const there=goTo(f,_targetLocal.set(0,0,rzL-1.4),dt,3.4); pushOut(f.position,TABLE,2.95);
+        if(there||clockPhase>9){ f.position.set(0,0,rzL-1.4); friendStage='wait'; walk(f,false); say(`اضغطي على الظرف لي عند ${info.name} 💌`); }
       } else if(friendStage==='wait'){
-        f.rotation.y=Math.atan2(rihab.position.x-_fWorld.x,rihab.position.z-_fWorld.z);
-        walk(f,false);
-        pushOut(f.position,TABLE,2.95);
+        look2(f,rx,rzL); walk(f,false);
+      } else if(friendStage==='hug'){
+        const close=clockPhase<2.8;
+        f.position.z+=((rzL-(close?.55:1.4))-f.position.z)*.1; look2(f,rx,rzL); walk(f,false);
+        const x=close?-1.35:0, z=close?.5:0;
+        [arms,rihab.userData.arms].forEach(p=>p.forEach((a,n)=>{ a.rotation.x+=(x-a.rotation.x)*.12; a.rotation.z+=((n?-z:z)-a.rotation.z)*.12; }));
+        heart.visible=close&&clockPhase>.6; heart.position.set(0,2.95+Math.min(clockPhase,2.8)*.12,rihab.position.z-.3);
+        if(clockPhase>3.6){ heart.visible=false; arms.forEach(a=>a.rotation.set(0,0,0)); rihab.userData.arms.forEach(a=>a.rotation.set(0,0,0)); friendStage='back'; clockPhase=0; }
       } else if(friendStage==='back'){
-        const there=goTo(f,homeLocal,dt,4); pushOut(f.position,TABLE,2.95);
+        const there=goTo(f,f.userData.home,dt,4); pushOut(f.position,TABLE,2.95);
         if(there||f.getWorldPosition(_fWorld).distanceTo(rihab.position)>3.5){
           if(++friendIdx>=friends.length) finale(); else { friendStage='come'; clockPhase=0; }
         }
       }
-      friends.forEach((g,i)=>{ if(i<friendIdx){ if(goTo(g,g.userData.home,dt,3.4)) g.rotation.y=0; pushOut(g.position,TABLE,2.95); } });
     }
-    if(phase==='finale') friends.forEach(g=>{ if(goTo(g,g.userData.home,dt,3.4)) g.rotation.y=0; pushOut(g.position,TABLE,2.95); });
+    if(phase!=='candles'&&phase!=='party'){ /* الكل يشوف جهتها */
+      friends.forEach((g,n)=>{ if(phase==='friends'&&n===friendIdx) return;
+        if(phase==='friends'&&n<friendIdx&&!goTo(g,g.userData.home,dt,3.4)){ pushOut(g.position,TABLE,2.95); return; }
+        if(phase==='finale'&&!goTo(g,g.userData.home,dt,3.4)){ pushOut(g.position,TABLE,2.95); return; }
+        look2(g,rx,rzL); });
+      crowd.forEach(g=>look2(g,rx,rzL));
+    }
   }
   lamp.position.set(rihab.position.x,4,rihab.position.z+1);
 
