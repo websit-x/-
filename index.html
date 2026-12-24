@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#06181c">
-<title>✦ حكاية رحاب ✦</title>
+<title>✦ متحف اشتيامال ✦</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--gold:#e9b872;--cream:#fff1d6;--glass:rgba(6,30,34,.72);--line:rgba(233,184,114,.4)}
@@ -186,34 +186,48 @@ for(let z=3.6; z>museumEndZ-2; z-=7.2){
   glow(museum,0xffc070,2.6,0,6,z-3.6);
 }
 
-const loader = new THREE.TextureLoader();
+/* الصور تتحمل غير كي تقربي ليها، وتتمسح من الذاكرة كي تبعدي */
+const NEAR=18, FAR=30, MAXPX=1024;
+const blank=canvasTex(60,76,c=>{ c.fillStyle='#14464a'; c.fillRect(0,0,60,76); c.fillStyle='#e9b872'; c.textAlign='center'; c.font='24px serif'; c.fillText('✦',30,46); });
+/* تصغير الصورة قبل إرسالها للكرت */
+function loadSmall(file,max,ok,fail){
+  const img=new Image();
+  img.onload=()=>{ const k=Math.min(1,max/Math.max(img.width,img.height)), c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const t=new THREE.CanvasTexture(c); t.generateMipmaps=false; t.minFilter=THREE.LinearFilter; ok(t,c.width/c.height); };
+  img.onerror=fail||null; img.src=file;
+}
 const frames = allPhotoList.map(([file,caption],i)=>{
   const s=i%2?1:-1, z=-Math.floor(i/2)*7.2;
   const g=new THREE.Group(); g.position.set(s*6.05,3,z); g.rotation.y=-s*Math.PI/2; museum.add(g);
   const gold=box(g,2.7,3.3,.14,0xc98443,0,0,0);
   box(g,2.5,3.1,.16,0xfff1d6,0,0,0);
-  const tex=canvasTex(300,380,c=>{ c.fillStyle='#14464a'; c.fillRect(0,0,300,380); c.fillStyle='#e9b872'; c.textAlign='center'; c.font='80px serif'; c.fillText('✦',150,200); c.font='22px sans-serif'; c.fillText(file,150,260); });
-  const m=new THREE.MeshBasicMaterial({map:tex});
+  const m=new THREE.MeshBasicMaterial({map:blank});
   const art=add(g,new THREE.PlaneGeometry(2.3,2.9),m,0,0,.09);
-  const f={file,caption,x:s*6.05,z,art,gold,mat:m,loaded:false,group:g};
-  const isBase = existingCaptions.has(file);
-  if (!isBase) g.visible = false;
-  loader.load(file,t=>{
-    const r=t.image.width/t.image.height;
-    if(r>2.3/2.9) art.scale.y=(2.3/r)/2.9; else art.scale.x=(2.9*r)/2.3;
-    t.flipY=true;
-    t.minFilter=THREE.LinearFilter; m.map=t; m.needsUpdate=true;
-    f.loaded=true; g.visible=true;
-    const visibleCount = frames.filter(x => x.group.visible).length;
-    const loadedRows = Math.max(2, Math.ceil(visibleCount / 2));
-    const nextEndZ = -(loadedRows - 1) * 7.2 - 7.2;
-    if (nextEndZ < museumEndZ) {
-      youssef.position.z = Math.min(youssef.position.z, nextEndZ);
-    }
-  },undefined,()=>{ if (!isBase) g.visible = false; });
   box(g,1,.07,.2,0xfff1d6,0,1.85,.3,true); glow(g,0xffd59a,1.8,0,1.75,.4);
-  return f;
+  return {file,caption,x:s*6.05,z,art,gold,mat:m,loaded:false,loading:false,want:false,group:g};
 });
+function unload(f){ f.want=false; if(!f.loaded)return; f.mat.map.dispose(); f.mat.map=blank; f.mat.needsUpdate=true; f.art.scale.set(1,1,1); f.loaded=false; }
+function streamPhotos(){
+  const inside=museum.visible&&(phase==='gate'||phase==='museum'||phase==='ready');
+  let busy=frames.filter(f=>f.loading).length;
+  const z=rihab.position.z;
+  frames.slice().sort((a,b)=>Math.abs(a.z-z)-Math.abs(b.z-z)).forEach(f=>{
+    const d=Math.abs(f.z-z);
+    if(!inside||d>FAR){ unload(f); return; }
+    if(d>NEAR) return;
+    f.want=true;
+    if(f.loaded||f.loading||busy>=2) return; /* صورتين في المرة برك */
+    f.loading=true; busy++;
+    loadSmall(f.file,MAXPX,(t,r)=>{
+      f.loading=false;
+      if(!f.want){ t.dispose(); return; }
+      if(r>2.3/2.9) f.art.scale.y=(2.3/r)/2.9; else f.art.scale.x=(2.9*r)/2.3;
+      f.mat.map=t; f.mat.needsUpdate=true; f.loaded=true;
+    },()=>{ f.loading=false; f.group.visible=false; });
+  });
+}
 
 /* ---------- الرواق ---------- */
 floor(house,12,44,-73);
@@ -363,7 +377,10 @@ function finale(){
   nameStars=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffd978,size:.22,map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
   nameStars.userData.end=end; scene.add(nameStars);
   ring=new THREE.Group(); ring.position.copy(TABLE); party.add(ring);
-  frames.filter(f=>f.loaded).forEach((f,i,all)=>{ const a=i/all.length*Math.PI*2; const m=add(ring,new THREE.PlaneGeometry(1.1*f.art.scale.x,1.4*f.art.scale.y),new THREE.MeshBasicMaterial({map:f.mat.map,side:THREE.DoubleSide}),Math.sin(a)*5,3.3,Math.cos(a)*5); m.rotation.y=a; });
+  const shown=frames.filter(f=>f.group.visible), R=ring;
+  const next=i=>{ if(i>=shown.length) return; const a=i/shown.length*Math.PI*2;
+    loadSmall(shown[i].file,320,(t,r)=>{ const m=add(R,new THREE.PlaneGeometry(r>1.1/1.4?1.1:1.4*r, r>1.1/1.4?1.1/r:1.4),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}),Math.sin(a)*5,3.3,Math.cos(a)*5); m.rotation.y=a; next(i+1); },()=>next(i+1)); };
+  next(0);
   $('#end').hidden=false; $('#stick').hidden=false; celebrate(24); applause(); birthdaySong();
 }
 
@@ -507,8 +524,10 @@ function follow(dist,height,limitX,minZ,maxZ,snap){
 }
 const holdArms=on=>{ rihab.userData.arms[0].rotation.z=on?-.31:0; youssef.userData.arms[1].rotation.z=on?.31:0; };
 
+let streamT=0;
 function update(dt){
   T+=dt; clockPhase+=dt;
+  if((streamT-=dt)<0){ streamT=.25; streamPhotos(); }
   if(phase==='museum'||phase==='ready'){
     control(dt,[-4.6,4.6,youssef.position.z+3,6.5]);
     pushOut(rihab.position,youssef.position,1.3);
