@@ -330,7 +330,75 @@ function makeEnvelope(parent){
   return e;
 }
 
-const rihab=person(0xff8fab,true,'',scene);
+/* ---------- رحاب: مجسم خاص بها ---------- */
+function buildRihab(){
+  const g=new THREE.Group(); scene.add(g);
+  const ph=(c,e,sh,extra)=>new THREE.MeshPhongMaterial(Object.assign({color:c,emissive:e||0,shininess:sh||20},extra||{}));
+  const skin=ph(0xf3c6a8,0x2a140c,12), hair=ph(0x2b1712,0x0c0503,70), gold=ph(0xffcc4d,0x5a3d00,110),
+        satin=ph(0xe8437e,0x3a0a1c,80), white=ph(0xffffff,0x555555,10), dark=ph(0x241016,0,90), lip=ph(0xc93a5b,0x300812,60), blush=ph(0xff8d9e,0x401018,5,{transparent:true,opacity:.55});
+  const sph=(p,r,m,x,y,z,sx,sy,sz)=>{ const o=add(p,new THREE.SphereGeometry(r,24,18),m,x,y,z); if(sx) o.scale.set(sx,sy,sz); return o; };
+  const tor=(p,r,t,m,x,y,z,flat)=>{ const o=add(p,new THREE.TorusGeometry(r,t,10,40),m,x,y,z); if(flat) o.rotation.x=Math.PI/2; return o; };
+  const tube=(p,pts,r,m)=>add(p,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>V(a[0],a[1],a[2]))),20,r,8),m);
+  /* تنورة منفوشة بطيّات وتدرج ألوان */
+  const skirt=(prof,c1,c2,wave,opacity)=>{
+    const geo=new THREE.LatheGeometry(prof.map(p=>new THREE.Vector2(p[0],p[1])),72), pos=geo.attributes.position, col=[];
+    const lo=prof[0][1], hi=prof[prof.length-1][1], A=new THREE.Color(c1), B=new THREE.Color(c2), C=new THREE.Color();
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i), t=(y-lo)/(hi-lo), k=1+Math.sin(Math.atan2(x,z)*14)*wave*(1-t);
+      pos.setXYZ(i,x*k,y,z*k); C.copy(A).lerp(B,t); col.push(C.r,C.g,C.b);
+    }
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); geo.computeVertexNormals();
+    add(g,geo,new THREE.MeshPhongMaterial({vertexColors:true,emissive:0x2a0e18,shininess:70,side:THREE.DoubleSide,transparent:opacity<1,opacity}));
+  };
+  skirt([[.72,.22],[.69,.34],[.58,.6],[.45,.88],[.32,1.14],[.21,1.38],[.18,1.46]],0xd92f72,0xffd9e6,.07,1);
+  skirt([[.66,.55],[.55,.74],[.42,.98],[.29,1.22],[.2,1.44]],0xff8db8,0xfff2f6,.09,.8);
+  skirt([[.49,.93],[.39,1.1],[.28,1.27],[.2,1.45]],0xffc2d8,0xffffff,.1,.85);
+  /* لمعة على الفستان */
+  { const p=[]; for(let i=0;i<110;i++){ const t=Math.random(), a=Math.random()*Math.PI*2, r=.75-.53*t+.02; p.push(Math.sin(a)*r,.26+t*1.15,Math.cos(a)*r); }
+    const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+    g.add(new THREE.Points(geo,new THREE.PointsMaterial({color:0xfff0b0,size:.045,map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}))); }
+  /* الصدر والحزام والفيونكة */
+  add(g,new THREE.LatheGeometry([[.18,1.44],[.19,1.52],[.235,1.68],[.21,1.76],[.09,1.82]].map(p=>new THREE.Vector2(p[0],p[1])),32),ph(0xffe3ee,0x3a1a26,90));
+  tor(g,.19,.035,gold,0,1.46,0,true);
+  [-1,1].forEach(k=>{ sph(g,.1,satin,k*.11,1.47,-.22,1.3,.75,.5); tube(g,[[k*.03,1.45,-.24],[k*.1,1.22,-.36],[k*.14,.98,-.48]],.025,satin); });
+  sph(g,.045,gold,0,1.47,-.25);
+  /* الرقبة والعقد */
+  add(g,new THREE.CylinderGeometry(.07,.08,.14,16),skin,0,1.86,0);
+  tor(g,.1,.012,gold,0,1.81,.02,true); sph(g,.032,satin,0,1.76,.19);
+  /* الوجه */
+  const head=new THREE.Group(); head.position.y=2.1; g.add(head);
+  sph(head,.255,skin,0,0,0,1,1.06,.96);
+  [-1,1].forEach(k=>{
+    sph(head,.052,white,k*.09,.015,.222,1,1.15,.55); sph(head,.033,dark,k*.088,.01,.25,1,1.15,.5); sph(head,.011,white,k*.076,.028,.267);
+    tube(head,[[k*.04,.075,.243],[k*.09,.092,.245],[k*.15,.07,.215]],.008,dark); /* الرموش */
+    tube(head,[[k*.04,.125,.232],[k*.095,.147,.228],[k*.15,.122,.2]],.009,hair); /* الحاجب */
+    sph(head,.04,blush,k*.14,-.065,.2,1.2,.8,.35);
+    sph(head,.028,gold,k*.248,-.08,.02);
+  });
+  sph(head,.022,skin,0,-.04,.248);
+  tube(head,[[-.065,-.095,.229],[0,-.128,.243],[.065,-.095,.229]],.014,lip);
+  /* الشعر: طويل ومموج */
+  add(head,new THREE.SphereGeometry(.285,32,20,0,Math.PI*2,0,Math.PI*.5),hair,0,.035,-.025).rotation.x=-.42;
+  sph(head,.265,hair,0,-.02,-.075,1.05,1.05,.85);
+  for(let i=0;i<9;i++){ const a=(i-4)*.3, x=Math.sin(a), z=-Math.cos(a);
+    tube(head,[[x*.22,.08,z*.2],[x*.27,-.2,z*.25-.02],[x*.22,-.42,z*.22-.05],[x*.29,-.64,z*.24-.04]],.062,hair);
+    sph(head,.062,hair,x*.29,-.64,z*.24-.04); }
+  [-1,1].forEach(k=>{ tube(head,[[k*.12,.22,.17],[k*.25,.06,.13],[k*.25,-.2,.1],[k*.21,-.38,.14]],.04,hair); sph(head,.04,hair,k*.21,-.38,.14); });
+  tube(head,[[-.21,.1,.18],[-.08,.21,.21],[.07,.23,.2],[.2,.14,.17]],.045,hair);
+  /* قبعة الحفلة */
+  const hat=new THREE.Group(); hat.position.set(.04,.27,-.03); hat.rotation.z=-.22; head.add(hat);
+  add(hat,new THREE.ConeGeometry(.15,.4,28),satin,0,.2,0);
+  [[.135,.04],[.095,.15],[.055,.26]].forEach(([r,y])=>tor(hat,r,.015,gold,0,y,0,true));
+  sph(hat,.055,white,0,.42,0);
+  /* الأرجل والأيدي */
+  const legs=[-.13,.13].map(x=>{ const p=new THREE.Group(); p.position.set(x,.95,0); g.add(p);
+    add(p,new THREE.CylinderGeometry(.065,.05,.85,12),skin,0,-.43,0); sph(p,.085,gold,0,-.89,.05,.9,.6,1.5); return p; });
+  const arms=[-.3,.3].map(x=>{ const p=new THREE.Group(); p.position.set(x,1.68,0); g.add(p);
+    sph(p,.115,ph(0xff8db8,0x3a0e20,70),0,-.02,0,1,.85,1);
+    add(p,new THREE.CylinderGeometry(.05,.038,.62,12),skin,0,-.36,0); tor(p,.043,.012,gold,0,-.62,0,true); sph(p,.058,skin,0,-.71,0,.85,1.15,.7); return p; });
+  g.userData={legs,arms}; return g;
+}
+const rihab=buildRihab();
 const youssef=person(0xc4182f,false,'يوسف',scene);
 const handGlow=glow(youssef.userData.arms[1],0xffd966,.75,0,-.7,0);
 const envelope=makeEnvelope(youssef);
