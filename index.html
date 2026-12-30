@@ -54,9 +54,29 @@ input{width:100%;max-width:260px;margin:14px auto;display:block;padding:.6em 1em
 #letter .paper{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding-top:12px;padding-bottom:12px}
 #letter .paper>*{flex:0 0 auto}
 #letter .body{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+
+#roleModal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(4,16,20,.88);backdrop-filter:blur(6px)}
+#roleBox{width:min(94vw,460px);padding:20px;border-radius:20px;background:linear-gradient(160deg,#14464a,#08242a);border:1px solid var(--line);text-align:center}
+#roleGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.roleBtn{padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(6,30,34,.85);cursor:pointer;font-weight:700}
+.roleBtn:disabled{opacity:.38;cursor:not-allowed;border-color:rgba(255,90,90,.5)}
+#sprayBtn{position:fixed;z-index:16;right:20px;bottom:26px;padding:12px 18px;border-radius:999px;border:2px solid #ffd978;background:linear-gradient(135deg,#8e2234,#c98443);color:#fff1d6;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45);touch-action:none}
+#netBanner{position:fixed;z-index:18;top:12px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(142,34,52,.9);border:1px solid #ffd978;font-size:.82rem;pointer-events:none}
 </style>
 </head>
 <body>
+
+<div id="netBanner">أونلاين: جاري الاتصال…</div>
+<button id="sprayBtn" hidden>🔫 ثلج وقصاصات</button>
+<div id="roleModal">
+  <div id="roleBox">
+    <p class="big" style="font-size:1.35rem">اختار دورك في الحفل</p>
+    <p style="font-size:.9rem;opacity:.85;margin-top:4px">كل اسم يُحجز لشخص واحد داخل الغرفة</p>
+    <div id="roleGrid"></div>
+    <div id="roleStatus" style="font-size:.85rem;color:#ffd978;min-height:20px"></div>
+  </div>
+</div>
+
 <div id="dark"></div>
 
 <section class="screen" id="gate"><p class="big">لحظة… 🤍</p></section>
@@ -1019,10 +1039,193 @@ function loop(now=0){
   renderer.render(scene,camera);
 }
 loop();
+
+/* ================== CLOUDFLARE ONLINE SYNC ================== */
+const WS_URL = 'wss://rihab-party-sync.dvlober2008.workers.dev';
+const ALL_ROLES = ['rihab','chikor','anes','israa','israa khti','alaa','ouissal','selssabil'];
+let myRole = null, ws = null, takenRoles = [], serverPhase = 'museum', activeTurn = 'rihab', lastMoveSent = 0;
+let announcedParty = false;
+
+const roleGrid = $('#roleGrid'), roleModal = $('#roleModal'), roleStatus = $('#roleStatus');
+const sprayBtn = $('#sprayBtn'), netBanner = $('#netBanner');
+
+function getActorMesh(role){
+  if(role === 'rihab') return rihab;
+  if(role === 'chikor') return youssef;
+  const idx = CONFIG.friends.findIndex(f => f.name === role);
+  return idx >= 0 ? friends[idx] : null;
+}
+
+function renderRoleButtons(){
+  roleGrid.innerHTML = '';
+  ALL_ROLES.forEach(role => {
+    const btn = document.createElement('button');
+    btn.className = 'roleBtn';
+    btn.textContent = role === 'rihab' ? 'رحاب 👑' : role === 'chikor' ? 'Chikor 🤍' : role;
+    btn.disabled = takenRoles.includes(role);
+    btn.onclick = () => {
+      if(!ws || ws.readyState !== 1){ roleStatus.textContent = 'انتظر اكتمال الاتصال…'; return; }
+      ws.send(JSON.stringify({ type: 'join', role }));
+    };
+    roleGrid.appendChild(btn);
+  });
+}
+renderRoleButtons();
+
+function resetFriendsToHome(){
+  friends.forEach(g => {
+    if(g.userData.home){ g.position.copy(g.userData.home); g.userData.env.visible = false; }
+    g.userData.arms.forEach(a => a.rotation.set(0,0,0));
+    walk(g, false);
+  });
+  envelope.visible = false;
+}
+
+function applyServerPhase(p, turn){
+  serverPhase = p || serverPhase;
+  activeTurn = turn !== undefined ? turn : activeTurn;
+  if(serverPhase === 'party'){
+    party.visible = true; house.visible = false; lightsOn = true;
+    scene.background.set(0x140c2e); scene.fog.color.set(0x140c2e); scene.fog.density = .11;
+    dropConfetti();
+    if(!announcedParty){ announcedParty = true; say('🎉 رحاب دخلت القاعة! رشّوها بالثلج والقصاصات'); }
+    if(myRole && myRole !== 'rihab'){ $('#stick').hidden = false; sprayBtn.hidden = false; }
+  } else {
+    sprayBtn.hidden = true;
+  }
+  if(serverPhase === 'candles'){
+    resetFriendsToHome();
+    setPhase('candles');
+    if(myRole !== 'rihab'){ $('#stick').hidden = true; say('🎂 رحاب تتقدم للطارطة… الكل في مكانه'); }
+    else { $('#stick').hidden = true; playMusic(2); say('تمنّي أمنية وطفي الشموع 🕯️'); }
+  } else if(serverPhase === 'giving' || serverPhase === 'friends'){
+    resetFriendsToHome();
+    setPhase(serverPhase);
+    const idx = CONFIG.friends.findIndex(f => f.name === activeTurn);
+    if(idx >= 0) friendIdx = idx;
+    const isMyTurn = myRole && myRole === activeTurn;
+    if(activeTurn === 'chikor'){
+      envelope.visible = true;
+      youssef.userData.arms.forEach(a => a.rotation.x = -1.2);
+    } else if(idx >= 0){
+      friends[idx].userData.env.visible = true;
+      friends[idx].userData.arms.forEach(a => a.rotation.set(-1.2,0,0));
+      friendStage = 'wait';
+    }
+    $('#stick').hidden = !isMyTurn;
+    say(isMyTurn ? '💌 جاء دورك! أوصل الرسالة لرحاب' : `⏳ دور ${activeTurn} الآن…`);
+  } else if(serverPhase === 'finale'){
+    sprayBtn.hidden = true;
+    if(phase !== 'finale') finale();
+  }
+}
+
+/* مسدس الثلج والقصاصات */
+const sprayBursts = [];
+function spawnSpray(x, y, z, ry){
+  const n = 70, pos = new Float32Array(n*3), vel = [];
+  const dirX = -Math.sin(ry), dirZ = -Math.cos(ry);
+  for(let i=0;i<n;i++){
+    pos.set([x, y+1.4, z], i*3);
+    const spread = 0.55;
+    vel.push(V(
+      dirX*(4.5+Math.random()*3.5) + (Math.random()-.5)*spread*4,
+      1.6+Math.random()*2.2,
+      dirZ*(4.5+Math.random()*3.5) + (Math.random()-.5)*spread*4
+    ));
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const color = Math.random() < .6 ? 0xffffff : bulbColors[Math.random()*4|0];
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size:.26, map:glowTex, transparent:true, depthWrite:false }));
+  scene.add(pts);
+  sprayBursts.push({ pts, vel, life:1.15 });
+  noise(.18, 0, .2, 1400);
+}
+
+function triggerSpray(){
+  if(!myRole || myRole === 'rihab' || serverPhase !== 'party') return;
+  const m = getActorMesh(myRole) || rihab;
+  const payload = { type:'spray', x:m.position.x, y:m.position.y, z:m.position.z, ry:m.rotation.y, mode:'both' };
+  spawnSpray(payload.x, payload.y, payload.z, payload.ry);
+  if(ws && ws.readyState === 1) ws.send(JSON.stringify(payload));
+}
+sprayBtn.onclick = triggerSpray;
+addEventListener('keydown', e => { if(e.code === 'Space' && !sprayBtn.hidden) { e.preventDefault(); triggerSpray(); } });
+
+function connectWS(){
+  try { ws = new WebSocket(WS_URL); } catch { netBanner.textContent = 'أونلاين: خطأ اتصال'; return; }
+  ws.onopen = () => { netBanner.textContent = 'أونلاين: متصل ✅'; };
+  ws.onclose = () => { netBanner.textContent = 'أونلاين: مفصول (إعادة محاولة…)'; setTimeout(connectWS, 2500); };
+  ws.onmessage = ev => {
+    let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+    if(msg.type === 'state' || msg.type === 'taken_update'){
+      takenRoles = msg.taken || [];
+      if(msg.phase) serverPhase = msg.phase;
+      if(msg.activeTurn !== undefined) activeTurn = msg.activeTurn;
+      renderRoleButtons();
+    } else if(msg.type === 'join_err'){
+      roleStatus.textContent = 'هذا الاسم محجوز الآن، اختر اسمًا آخر.';
+    } else if(msg.type === 'join_ok'){
+      myRole = msg.role;
+      roleModal.hidden = true;
+      applyServerPhase(msg.phase, msg.activeTurn);
+      start();
+    } else if(msg.type === 'move'){
+      const m = getActorMesh(msg.role);
+      if(m && msg.role !== myRole){
+        const prevZ = m.position.z;
+        m.position.x = msg.x; m.position.z = msg.z; m.rotation.y = msg.ry;
+        walk(m, Math.hypot(msg.x - m.position.x, msg.z - prevZ) > 0.001 || true);
+      }
+    } else if(msg.type === 'spray'){
+      if(msg.role !== myRole) spawnSpray(msg.x, msg.y, msg.z, msg.ry);
+    } else if(msg.type === 'phase'){
+      applyServerPhase(msg.phase, msg.activeTurn);
+    }
+  };
+}
+connectWS();
+
+/* تحديث رش الثلج وإرسال الحركة للخادم */
+const _origUpdate = update;
+update = function(dt){
+  _origUpdate(dt);
+  for(let i=sprayBursts.length-1;i>=0;i--){
+    const b = sprayBursts[i], a = b.pts.geometry.attributes.position;
+    b.life -= dt;
+    b.vel.forEach((v,j) => { v.y -= 3.2*dt; a.array[j*3]+=v.x*dt; a.array[j*3+1]+=v.y*dt; a.array[j*3+2]+=v.z*dt; });
+    a.needsUpdate = true;
+    b.pts.material.opacity = Math.max(0, b.life);
+    if(b.life <= 0){ scene.remove(b.pts); b.pts.geometry.dispose(); b.pts.material.dispose(); sprayBursts.splice(i,1); }
+  }
+  if(myRole && ws && ws.readyState === 1 && T - lastMoveSent > 0.08){
+    lastMoveSent = T;
+    const m = getActorMesh(myRole);
+    const allowed =
+      (serverPhase === 'party' && myRole !== 'rihab') ||
+      (myRole === 'rihab' && ['museum','party','candles','finale'].includes(serverPhase)) ||
+      ((serverPhase === 'giving' || serverPhase === 'friends') && myRole === activeTurn);
+    if(m && allowed){
+      ws.send(JSON.stringify({ type:'move', x:m.position.x, z:m.position.z, ry:m.rotation.y }));
+    }
+  }
+};
+
+const _origBlow = blow;
+blow = function(c){
+  _origBlow(c);
+  const left = candles.filter(x => x.lit).length;
+  if(!left && myRole === 'rihab' && ws && ws.readyState === 1){
+    ws.send(JSON.stringify({ type:'set_phase', phase:'giving' }));
+  }
+};
+/* ============================================================ */
+
 /* دخلنا من صفحة المدخل: نبدأ مباشرة، ونكمل الموسيقى من نفس اللحظة */
 try{ bgm1.currentTime=+sessionStorage.getItem('t')||0; }catch(e){}
 /* إذا الهاتف ما خلاش الصوت يبدا وحدو، لمسة وحدة تبدا كلشي */
-bgm1.play().then(start).catch(()=>{
+bgm1.play().catch(()=>{
   const gate=$('#gate'); gate.querySelector('p').textContent='المسي الشاشة باش تبدا 🎶';
   gate.addEventListener('click',()=>{
     start();
