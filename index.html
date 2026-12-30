@@ -54,26 +54,9 @@ input{width:100%;max-width:260px;margin:14px auto;display:block;padding:.6em 1em
 #letter .paper{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding-top:12px;padding-bottom:12px}
 #letter .paper>*{flex:0 0 auto}
 #letter .body{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-
-#resetRoomBtn{position:fixed;z-index:19;bottom:12px;left:12px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(142,34,52,.88);color:#fff1d6;font-size:.82rem;font-weight:700;cursor:pointer}
-#roleResetBtn{margin-top:6px;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(142,34,52,.78);color:#fff1d6;font-size:.85rem;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
-
-<div id="netBanner">أونلاين: جاري الاتصال…</div>
-<button id="resetRoomBtn" title="إعادة الغرفة والأسماء للبداية">↺ إعادة الكل</button>
-<button id="sprayBtn" hidden>🔫 ثلج وقصاصات</button>
-<div id="roleModal">
-  <div id="roleBox">
-    <p class="big" style="font-size:1.35rem">اختار دورك في الحفل</p>
-    <p style="font-size:.9rem;opacity:.85;margin-top:4px">كل اسم يُحجز لشخص واحد داخل الغرفة</p>
-    <div id="roleGrid"></div>
-    <div id="roleStatus" style="font-size:.85rem;color:#ffd978;min-height:20px"></div>
-    <button id="roleResetBtn" type="button">↺ تحرير الأسماء والبدء من جديد</button>
-  </div>
-</div>
-
 <div id="dark"></div>
 
 <section class="screen" id="gate"><p class="big">لحظة… 🤍</p></section>
@@ -1036,118 +1019,6 @@ function loop(now=0){
   renderer.render(scene,camera);
 }
 loop();
-
-const WS_URL = 'wss://rihab-party-sync.dvlober2008.workers.dev';
-const ALL_ROLES = ['rihab','chikor','anes','israa','israa khti','alaa','ouissal','selssabil'];
-let myRole = null, ws = null, takenRoles = [], serverPhase = 'museum', activeTurn = 'rihab', lastMoveSent = 0;
-let announcedParty = false;
-const roleGrid = $('#roleGrid'), roleModal = $('#roleModal'), roleStatus = $('#roleStatus');
-const sprayBtn = $('#sprayBtn'), netBanner = $('#netBanner');
-
-function getRoleMesh(role){
-  if(role === 'rihab') return rihab;
-  if(role === 'chikor') return youssef;
-  const idx = CONFIG.friends.findIndex(f => f.name === role);
-  return idx >= 0 ? friends[idx] : null;
-}
-function getMyMesh(){ return getRoleMesh(myRole) || rihab; }
-
-function renderRoleButtons(){
-  if(!roleGrid) return;
-  roleGrid.innerHTML = '';
-  ALL_ROLES.forEach(role => {
-    const btn = document.createElement('button');
-    btn.className = 'roleBtn';
-    btn.textContent = role === 'rihab' ? 'رحاب 👑' : role === 'chikor' ? 'Chikor 🤍' : role;
-    btn.disabled = takenRoles.includes(role);
-    btn.onclick = () => {
-      if(!ws || ws.readyState !== 1){ roleStatus.textContent = 'انتظر اكتمال الاتصال…'; return; }
-      ws.send(JSON.stringify({ type: 'join', role }));
-    };
-    roleGrid.appendChild(btn);
-  });
-}
-renderRoleButtons();
-
-function resetFriendsToHome(){
-  friends.forEach(g => {
-    if(g.userData.home){ g.position.copy(g.userData.home); g.userData.env.visible = false; }
-    g.userData.arms.forEach(a => a.rotation.set(0,0,0));
-    walk(g, false);
-  });
-  envelope.visible = false;
-}
-
-function resetLocalToStart(nextTaken){
-  myRole = null;
-  takenRoles = Array.isArray(nextTaken) ? nextTaken : [];
-  serverPhase = 'museum';
-  activeTurn = 'rihab';
-  announcedParty = false;
-  holding = false;
-  holdP = 0;
-  friendIdx = 0;
-  friendStage = '';
-  lightsOn = false;
-  clearInterval(typing);
-  fwTimers.forEach(t => clearTimeout(t));
-  fwTimers = [];
-  if(nameStars){ scene.remove(nameStars); nameStars.geometry.dispose(); nameStars.material.dispose(); nameStars = null; }
-  if(ring){ party.remove(ring); ring = null; }
-  candles.forEach(c => { c.lit = true; c.flame.visible = c.halo.visible = true; });
-  resetFriendsToHome();
-  ALL_ROLES.forEach(r => {
-    const actor = getRoleMesh(r);
-    if(actor){
-      actor.children.forEach(c => { if(c.isSprite && c.position.y > 2.4) c.visible = true; });
-      actor.userData.arms.forEach(a => a.rotation.set(0,0,0));
-    }
-  });
-  museum.visible = true; house.visible = false; party.visible = false; voidDoor.visible = false; conf.visible = false; age.visible = true;
-  $('#letter').hidden = true; $('#photo').hidden = true; $('#end').hidden = true; $('#hot').hidden = true; sprayBtn.hidden = true;
-  $('#dark').style.opacity = 0;
-  hemi.intensity = .85; lamp.intensity = .7;
-  scene.background.set(0x06181c); scene.fog.color.set(0x06181c); scene.fog.density = .014;
-  rihab.position.set(0,0,TOP); rihab.rotation.y = Math.PI;
-  youssef.position.set(0,0,museumEndZ); youssef.rotation.y = 0;
-  setPhase('museum'); say('');
-  roleStatus.textContent = '';
-  renderRoleButtons();
-  roleModal.hidden = false;
-  try { bgm2.pause(); bgm2.currentTime = 0; bgm1.currentTime = 0; } catch(e){}
-}
-
-function triggerRoomReset(){
-  if(ws && ws.readyState === 1){
-    ws.send(JSON.stringify({ type: 'reset_room' }));
-  }
-  resetLocalToStart([]);
-}
-$('#resetRoomBtn').onclick = triggerRoomReset;
-$('#roleResetBtn').onclick = triggerRoomReset;
-
-function connectWS(){
-  try { ws = new WebSocket(WS_URL); } catch { netBanner.textContent = 'أونلاين: خطأ اتصال'; return; }
-  ws.onopen = () => { netBanner.textContent = 'أونلاين: متصل ✅'; };
-  ws.onclose = () => { netBanner.textContent = 'أونلاين: مفصول (إعادة محاولة…)'; setTimeout(connectWS, 2500); };
-  ws.onmessage = ev => {
-    let msg; try { msg = JSON.parse(ev.data); } catch { return; }
-    if(msg.type === 'state' || msg.type === 'taken_update'){
-      takenRoles = msg.taken || [];
-      renderRoleButtons();
-    } else if(msg.type === 'join_err'){
-      roleStatus.textContent = 'هذا الاسم محجوز الآن، اختر اسمًا آخر.';
-    } else if(msg.type === 'join_ok'){
-      myRole = msg.role;
-      roleModal.hidden = true;
-      start();
-    } else if(msg.type === 'reset_room' || msg.type === 'room_reset'){
-      resetLocalToStart(msg.taken || []);
-    }
-  };
-}
-connectWS();
-
 /* دخلنا من صفحة المدخل: نبدأ مباشرة، ونكمل الموسيقى من نفس اللحظة */
 try{ bgm1.currentTime=+sessionStorage.getItem('t')||0; }catch(e){}
 /* إذا الهاتف ما خلاش الصوت يبدا وحدو، لمسة وحدة تبدا كلشي */
