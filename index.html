@@ -769,19 +769,20 @@ function goTo(p,target,dt,speed=2.6){
 }
 function pushOut(p,c,r){ const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz); if(d<r){ const k=d?r/d:0; p.x=c.x+(d?dx*k:0); p.z=c.z+(d?dz*k:r); } }
 function control(dt,bounds){
+  const actor = getMyMesh();
   let x=joy.x+((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0);
   let y=joy.y+((keys.KeyS||keys.ArrowDown)?1:0)-((keys.KeyW||keys.ArrowUp)?1:0);
   const l=Math.hypot(x,y); if(l>1){x/=l;y/=l;}
-  if(anyModal()||l<.12){ walk(rihab,false); return; }
-  const mx=x*Math.cos(yaw)+y*Math.sin(yaw), mz=-x*Math.sin(yaw)+y*Math.cos(yaw), p=rihab.position;
+  if(anyModal()||l<.12){ walk(actor,false); return; }
+  const mx=x*Math.cos(yaw)+y*Math.sin(yaw), mz=-x*Math.sin(yaw)+y*Math.cos(yaw), p=actor.position;
   p.x=Math.max(bounds[0],Math.min(bounds[1],p.x+mx*5*dt)); p.z=Math.max(bounds[2],Math.min(bounds[3],p.z+mz*5*dt));
-  rihab.rotation.y=Math.atan2(mx,mz); walk(rihab,true);
+  actor.rotation.y=Math.atan2(mx,mz); walk(actor,true);
   stepT-=dt; if(stepT<0){ stepT=.38; noise(.08,0,.12,220); }
 }
 const camPos=V(), camAim=V();
 const _fWorld=V(), _spotV=V(), _targetLocal=V();
 function follow(dist,height,limitX,minZ,maxZ,snap){
-  const p=rihab.position, k=snap?1:.12;
+  const p=getMyMesh().position, k=snap?1:.12;
   const cx=p.x+Math.sin(yaw)*dist, cz=p.z+Math.cos(yaw)*dist;
   camPos.set(Math.max(-limitX,Math.min(limitX,cx)), height+pitch*4, Math.max(minZ,Math.min(maxZ,cz)));
   camera.position.lerp(camPos,k);
@@ -1017,14 +1018,15 @@ let saved=null;
 function unwarp(){ if(saved){ saved.forEach(([o,p,r])=>{ o.position.copy(p); o.rotation.copy(r); }); saved=null; } }
 function warp(){
   if(!(phase==='museum'||phase==='ready'||phase==='back')) return;
-  saved=[rihab,camera,lamp].map(o=>[o,o.position.clone(),o.rotation.clone()]);
-  const at=wrap(rihab.position);
-  rihab.rotation.y+=ang(rihab.position.z); lamp.position.copy(wrap(lamp.position));
-  /* الكاميرا تلف مع الدرج وتبقى على نفس العلو فوق رحاب، وتشوف وين تدوّريها */
+  const actor=getMyMesh();
+  if(actor.position.z<=Z0 && rihab.position.z<=Z0) return;
+  saved=[rihab,youssef,camera,lamp].map(o=>[o,o.position.clone(),o.rotation.clone()]);
+  const at=wrap(actor.position);
+  actor.rotation.y+=ang(actor.position.z); lamp.position.copy(wrap(lamp.position));
   const eye=wrap(camera.position), aim=wrap(camAim);
   eye.y=at.y+camera.position.y; aim.y=at.y+camAim.y;
   camera.position.copy(eye); camera.lookAt(aim);
-  rihab.position.copy(at);
+  actor.position.copy(at);
 }
 function loop(now=0){
   requestAnimationFrame(loop);
@@ -1040,6 +1042,43 @@ function loop(now=0){
 }
 loop();
 
+
+/* ================== PERSPECTIVE & GUN PROP ================== */
+function getRoleMesh(role){
+  if(role === 'rihab') return rihab;
+  if(role === 'chikor') return youssef;
+  const idx = CONFIG.friends.findIndex(f => f.name === role);
+  return idx >= 0 ? friends[idx] : null;
+}
+function getMyMesh(){
+  return getRoleMesh(myRole) || rihab;
+}
+function attachSprayGun(actor){
+  if(!actor || actor.userData.sprayGun) return;
+  const arm = actor.userData.arms && actor.userData.arms[1];
+  if(!arm) return;
+  const gun = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(.11,.13,.34), new THREE.MeshLambertMaterial({color:0xd92f72}));
+  body.position.set(0,-.68,-.14);
+  const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(.038,.045,.16,12), new THREE.MeshLambertMaterial({color:0xffd978}));
+  nozzle.rotation.x = Math.PI/2;
+  nozzle.position.set(0,-.68,-.36);
+  gun.add(body, nozzle);
+  arm.add(gun);
+  actor.userData.sprayGun = gun;
+}
+function setSprayGunVisible(role, show){
+  const actor = getRoleMesh(role);
+  if(!actor) return;
+  attachSprayGun(actor);
+  if(actor.userData.sprayGun) actor.userData.sprayGun.visible = !!show;
+}
+function hideOwnLabel(role){
+  const actor = getRoleMesh(role);
+  if(!actor) return;
+  actor.children.forEach(c => { if(c.isSprite && c.position.y > 2.4) c.visible = false; });
+}
+
 /* ================== CLOUDFLARE ONLINE SYNC ================== */
 const WS_URL = 'wss://rihab-party-sync.dvlober2008.workers.dev';
 const ALL_ROLES = ['rihab','chikor','anes','israa','israa khti','alaa','ouissal','selssabil'];
@@ -1049,12 +1088,7 @@ let announcedParty = false;
 const roleGrid = $('#roleGrid'), roleModal = $('#roleModal'), roleStatus = $('#roleStatus');
 const sprayBtn = $('#sprayBtn'), netBanner = $('#netBanner');
 
-function getActorMesh(role){
-  if(role === 'rihab') return rihab;
-  if(role === 'chikor') return youssef;
-  const idx = CONFIG.friends.findIndex(f => f.name === role);
-  return idx >= 0 ? friends[idx] : null;
-}
+function getActorMesh(role){ return getRoleMesh(role); }
 
 function renderRoleButtons(){
   roleGrid.innerHTML = '';
@@ -1081,9 +1115,40 @@ function resetFriendsToHome(){
   envelope.visible = false;
 }
 
+function updateGunsForPhase(){
+  const isParty = serverPhase === 'party';
+  ALL_ROLES.forEach(r => {
+    if(r === 'rihab') setSprayGunVisible(r, false);
+    else setSprayGunVisible(r, isParty);
+  });
+}
+
+function positionByRoleSpawn(role){
+  if(role === 'rihab'){
+    rihab.position.set(0,0,TOP); rihab.rotation.y = Math.PI;
+    youssef.position.set(0,0,museumEndZ);
+  } else if(role === 'chikor'){
+    youssef.position.set(0,0,museumEndZ); youssef.rotation.y = 0;
+    rihab.position.set(0,0,TOP); rihab.rotation.y = Math.PI;
+  } else {
+    // Friends start directly inside the hall at their home spots waiting for Rihab
+    party.visible = true; house.visible = false; museum.visible = false; lightsOn = true;
+    scene.background.set(0x140c2e); scene.fog.color.set(0x140c2e); scene.fog.density = .11;
+    const me = getRoleMesh(role);
+    if(me && me.userData.home){
+      me.position.copy(me.userData.home);
+      me.position.z += shiftZ;
+      look2(me, 0, TABLE_WORLD.z);
+    }
+  }
+  hideOwnLabel(role);
+}
+
 function applyServerPhase(p, turn){
   serverPhase = p || serverPhase;
   activeTurn = turn !== undefined ? turn : activeTurn;
+  updateGunsForPhase();
+
   if(serverPhase === 'party'){
     party.visible = true; house.visible = false; lightsOn = true;
     scene.background.set(0x140c2e); scene.fog.color.set(0x140c2e); scene.fog.density = .11;
@@ -1093,6 +1158,7 @@ function applyServerPhase(p, turn){
   } else {
     sprayBtn.hidden = true;
   }
+
   if(serverPhase === 'candles'){
     resetFriendsToHome();
     setPhase('candles');
@@ -1123,21 +1189,21 @@ function applyServerPhase(p, turn){
 /* مسدس الثلج والقصاصات */
 const sprayBursts = [];
 function spawnSpray(x, y, z, ry){
-  const n = 70, pos = new Float32Array(n*3), vel = [];
+  const n = 75, pos = new Float32Array(n*3), vel = [];
   const dirX = -Math.sin(ry), dirZ = -Math.cos(ry);
   for(let i=0;i<n;i++){
     pos.set([x, y+1.4, z], i*3);
-    const spread = 0.55;
+    const spread = 0.58;
     vel.push(V(
-      dirX*(4.5+Math.random()*3.5) + (Math.random()-.5)*spread*4,
-      1.6+Math.random()*2.2,
-      dirZ*(4.5+Math.random()*3.5) + (Math.random()-.5)*spread*4
+      dirX*(4.8+Math.random()*3.5) + (Math.random()-.5)*spread*4,
+      1.6+Math.random()*2.3,
+      dirZ*(4.8+Math.random()*3.5) + (Math.random()-.5)*spread*4
     ));
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const color = Math.random() < .6 ? 0xffffff : bulbColors[Math.random()*4|0];
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size:.26, map:glowTex, transparent:true, depthWrite:false }));
+  const color = Math.random() < .62 ? 0xffffff : bulbColors[Math.random()*4|0];
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size:.27, map:glowTex, transparent:true, depthWrite:false }));
   scene.add(pts);
   sprayBursts.push({ pts, vel, life:1.15 });
   noise(.18, 0, .2, 1400);
@@ -1145,7 +1211,7 @@ function spawnSpray(x, y, z, ry){
 
 function triggerSpray(){
   if(!myRole || myRole === 'rihab' || serverPhase !== 'party') return;
-  const m = getActorMesh(myRole) || rihab;
+  const m = getMyMesh();
   const payload = { type:'spray', x:m.position.x, y:m.position.y, z:m.position.z, ry:m.rotation.y, mode:'both' };
   spawnSpray(payload.x, payload.y, payload.z, payload.ry);
   if(ws && ws.readyState === 1) ws.send(JSON.stringify(payload));
@@ -1169,14 +1235,15 @@ function connectWS(){
     } else if(msg.type === 'join_ok'){
       myRole = msg.role;
       roleModal.hidden = true;
-      applyServerPhase(msg.phase, msg.activeTurn);
       start();
+      positionByRoleSpawn(myRole);
+      applyServerPhase(msg.phase, msg.activeTurn);
     } else if(msg.type === 'move'){
-      const m = getActorMesh(msg.role);
+      const m = getRoleMesh(msg.role);
       if(m && msg.role !== myRole){
-        const prevZ = m.position.z;
+        const prevX = m.position.x, prevZ = m.position.z;
         m.position.x = msg.x; m.position.z = msg.z; m.rotation.y = msg.ry;
-        walk(m, Math.hypot(msg.x - m.position.x, msg.z - prevZ) > 0.001 || true);
+        walk(m, Math.hypot(msg.x - prevX, msg.z - prevZ) > 0.01);
       }
     } else if(msg.type === 'spray'){
       if(msg.role !== myRole) spawnSpray(msg.x, msg.y, msg.z, msg.ry);
@@ -1187,7 +1254,7 @@ function connectWS(){
 }
 connectWS();
 
-/* تحديث رش الثلج وإرسال الحركة للخادم */
+/* تحديث رش الثلج وإرسال الحركة للخادم + انتقال تلقائي للأدوار */
 const _origUpdate = update;
 update = function(dt){
   _origUpdate(dt);
@@ -1201,10 +1268,11 @@ update = function(dt){
   }
   if(myRole && ws && ws.readyState === 1 && T - lastMoveSent > 0.08){
     lastMoveSent = T;
-    const m = getActorMesh(myRole);
+    const m = getMyMesh();
     const allowed =
       (serverPhase === 'party' && myRole !== 'rihab') ||
-      (myRole === 'rihab' && ['museum','party','candles','finale'].includes(serverPhase)) ||
+      (myRole === 'rihab' && ['museum','hand','dark','party','candles','finale'].includes(serverPhase)) ||
+      (myRole === 'chikor' && ['museum','hand','dark','party','giving'].includes(serverPhase)) ||
       ((serverPhase === 'giving' || serverPhase === 'friends') && myRole === activeTurn);
     if(m && allowed){
       ws.send(JSON.stringify({ type:'move', x:m.position.x, z:m.position.z, ry:m.rotation.y }));
@@ -1220,7 +1288,16 @@ blow = function(c){
     ws.send(JSON.stringify({ type:'set_phase', phase:'giving' }));
   }
 };
+
+const _origLetterCloseClick = $('#letterClose').onclick;
+$('#letterClose').onclick = function(){
+  if(_origLetterCloseClick) _origLetterCloseClick.call(this);
+  if(myRole && ws && ws.readyState === 1 && (serverPhase === 'giving' || serverPhase === 'friends')){
+    ws.send(JSON.stringify({ type:'next_turn' }));
+  }
+};
 /* ============================================================ */
+
 
 /* دخلنا من صفحة المدخل: نبدأ مباشرة، ونكمل الموسيقى من نفس اللحظة */
 try{ bgm1.currentTime=+sessionStorage.getItem('t')||0; }catch(e){}
