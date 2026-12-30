@@ -54,17 +54,18 @@ input{width:100%;max-width:260px;margin:14px auto;display:block;padding:.6em 1em
 #letter .paper{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding-top:12px;padding-bottom:12px}
 #letter .paper>*{flex:0 0 auto}
 #letter .body{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#end.back{left:auto;right:10px;bottom:auto;top:60px;font-size:0}
 </style>
 </head>
 <body>
 <div id="dark"></div>
 
-<section class="screen" id="gate"><p class="big">لحظة… 🤍</p></section>
+<section class="screen" id="gate"><p class="big">دقيقة… 🤍</p></section>
 
 <section class="screen" id="rotate" hidden>
   <div class="phone">📱</div>
-  <p class="big">اقلبي الهاتف كأنك تلعبي</p>
-  <button class="link" id="stay">كملي هكذا</button>
+  <p class="big">اقلبي الهاتف كيشغل  تلعبي</p>
+  <button class="link" id="stay">كملي هكا</button>
 </section>
 
 <div id="ui" hidden>
@@ -73,7 +74,7 @@ input{width:100%;max-width:260px;margin:14px auto;display:block;padding:.6em 1em
   <div id="cap"></div>
   <div id="stick" aria-label="عصا التحكم"><div id="knob"></div></div>
   <div id="hot" hidden></div>
-  <div id="end" hidden>عيد ميلاد سعيد يا رحاب<button class="btn" id="again">نعاود الرحلة ↺</button></div>
+  <div id="end" hidden>عيد ميلاد سعيد يا رحاب<button class="btn" id="again">تعاودي الرحلة؟ ↺</button></div>
 </div>
 
 <div class="modal" id="letter" hidden><div class="card">
@@ -95,21 +96,27 @@ const CONFIG = {
   photos: [
     ['rihab1.jpg','هنا شفنا رحاب عفوية'],
     ['rihab2.jpg','هنا رحاب المتكبرة هههه'],
-    ['rihab3.jpg','كيما زاوجة ههه'],
-    ['rihab4.jpg','اجمل ضحكة تشوفها في نهارك تصويرة هادي غير نشوفها مورال يطلع للبلافون'],
+    ['rihab3.jpg','بيدون تعليق'],
+    ['rihab4.jpg','اجمل ضحكة تشوفها في نهارك تصويرة هادي غير تشوفها مورال يطلع للبلافون'],
     ['rihab5.jpg','رحاب لي متبغيش تصاوير ههه'],
-    ['rihab6.jpg','هادا مانبغي تقطر بزين بدون تصنع'],
-    ['rihab7.jpg','تقرا غايا مربيا ششابة ماخصك والو ابار Chikor ههه'],
+    ['rihab6.jpg',' تقطر بزين بدون تصنع'],
+    ['rihab7.jpg','😂😂شابة مربية تقرا مخصك والو ابار يوسف'],
     ['rihab8.jpg','هنا عرفت بلي كاينا وحدا في حياتي جامي تتعوض ولا نقد نلقا كيفها'],
     ['rihab9.jpg','هادي والله معلابالي ههه'],
-    ['rihab11.jpg','تحميرا لي تخليك تعجبيني كتر ملي تخوفي 😂'],
+    ['rihab11.jpg','تحميرا لي تخليك تعجبيي كتر ملي تخوفي 😂'],
     ['rihab12.jpg','صورة جماعية'],
     ['rihab13.jpg','اكثر تصويرا نستحملها'],
-    ['rihab14.jpg','اجمل ما صور Chikor 😂😂']
+    ['rihab14.jpg','اجمل ما صور يوسف 😂😂'],
+    ['rihab15.jpg','كيووت'],
+    ['rihab16.jpg','عندك خواتات كيما هادو والله ما عندك'],
+    ['rihab17.jpg','🥳🎂💕'],
+    ['rihab18.jpg','شو زين شووو'],
+    ['rihab19.jpg','هادو هومااا تصاوير لي كانت تخزنهم عليا '],
+    ['rihab20.jpg','لامام شوز ']
   ],
-  letter: `Weee rihabooo 🤩 cho 7aja lwla Joyeux anniversaire 🥳🎂💕 w nchallah 7ta 100 w chwiya 🤭 psk nti ma nkrhoch mnk 😂🎉 w nchallah tdokhol 3lik 16 😜 b lmakla 7aja lwla 🍔🍕 w sa7a w lhna ✨ w nchallah ysde9olk ga3 swale7 li raki mtmnythom 🌟 w allah ykhlik lina ❤️
+  letter: `Weee rihabooo 🤩 cho 7aja lwla happy birthday 🥳🎂💕l3a9iba 7ta 100 w chwiya 🤭 psk nti mchi li nkrhoch mnk 😂🎉 w nchallah tdokhol 3lik 16 b lmakla lwla w sa7a w lhna ✨ w nchallah ysde9olk ga3 swale7 li raki mtmnythom 🌟 w allah ykhlik lina ❤️
 
-W vraiment tstahli kter mn hak 🙌 psk fina ga3 nti li konti wa9fa m3ana ga3 w tsm3ilna w daya hmomna 🥺🤝 cha bagi  ngolk ma l9itch klmat y3bro 3la ch7al nti insana vraiment sokor 🤷🏼‍♂️🔥 w wallah la nbghik 💖 w nchallah dima nchofok gaye même ga3 w tfer9na dnya ga3 🌍💔 ma tetnsaych nti ghadi tkoni afdal 7aja ntfkroha ✨ lmohim sayi ma nhdroch 3la swale7 machi mla7, lmhm lyom kbrt stota ta3na😂🎈🥳`,
+W vraiment tstahli kter mn hak 🙌 psk fina ga3 nti li konti wa9fa m3ana ga3 w tsm3ilna w daya hmomna 🥺🤝 cha bagi  ngolk ma l9itch klmat y3bro 3la ch7al nti insana vraiment sokor 🤷🏼‍♂️🔥 w wallah la nbghik 💖 w nchallah dima nchofok gaya même ga3 w tfer9na dnya ga3 🌍💔 ma tetnsaych nti ghadi tkoni afdal 7aja ntfkroha ✨ lmhm lyom kbrt stota ta3na😂🎈🥳w nchllh had l3am ykon khirmli fat w s7iti psk konti afdel okhet w sadi9a w kolchi vraiment merci 9lila fi 7a9ek ngolo merci l mamak jbtlna 7ba 9lila f kima da nhar 😂🎈`,
   sign: '— يوسف (Chikor) 🤍',
   friends: [
     { name:'anes',       color:0xf3f3ee, female:false, message:"Weeee rihabooo😁 j'espère que tu vas bien nchlh , w bghit ngholk bli fi had nhar zadt afdl haja f denya w li hya ntiya 🥹❤️\nBon anniversaire mon amour 💘 w 3o9oba l 100ans inch'alleh w ntmnalk lkhir w nchlh twsli win rki baghya w th99i holmk 💖🙈 w rby ytwllna fi omrk w ykhlik lina psq bla bik mn9douch n3icho ayayaya😔❤️ ay vrai nbghik w nmout alik w n3chk fik g3 chkyn w nty l3mour w lkdba w aynya w nty klch 😍🫶 aya je t'aime blbn ba3ooooo🫠✨️" },
@@ -210,8 +217,10 @@ function loadSmall(file,max,ok,fail){
   img.onload=()=>{ const k=Math.min(1,max/Math.max(img.width,img.height)), c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    const t=new THREE.CanvasTexture(c); t.generateMipmaps=false; t.minFilter=THREE.LinearFilter; ok(t,c.width/c.height); };
-  img.onerror=fail||null; img.src=file;
+    const t=new THREE.CanvasTexture(c); t.generateMipmaps=false; t.minFilter=THREE.LinearFilter; ok(t,c.width/c.height,tries[n]); };
+  const base=file.replace(/\.\w+$/,''), tries=[file,...['.jpeg','.png','.JPG','.JPEG','.PNG','.webp'].map(e=>base+e)];
+  let n=0; img.onerror=()=>{ if(++n<tries.length) img.src=tries[n]; else if(fail) fail(); };
+  img.src=file;
 }
 const frames = museumList.map(([file,caption],i)=>{
   const s=i%2?1:-1, z=-Math.floor(i/2)*7.2;
@@ -259,7 +268,7 @@ for(let n=1;n<=16;n++){
   const g=new THREE.Group(); g.position.copy(wrap(V(x,2.2,z))); g.rotation.y=-s*Math.PI/2+a; stairs.add(g);
   const gold=box(g,2,2.5,.1,0xc98443,0,0,0);
   const m=new THREE.MeshBasicMaterial({map:blank}), art=add(g,new THREE.PlaneGeometry(1.8,2.27),m,0,0,.07);
-  const tag=canvasTex(256,64,c=>{ c.font='bold 36px Tajawal,sans-serif'; c.textAlign='center'; c.direction='rtl'; c.fillStyle='#ffd978'; c.fillText('الطابق '+n,128,44); });
+  const tag=canvasTex(256,64,c=>{ c.font='bold 36px Tajawal,sans-serif'; c.textAlign='center'; c.direction='rtl'; c.fillStyle='#ffd978'; c.fillText('سنة(طابق)'+n,128,44); });
   add(g,new THREE.PlaneGeometry(1.6,.4),new THREE.MeshBasicMaterial({map:tag,transparent:true}),0,1.55,.08);
   glow(g,0xffd59a,1.6,0,1.9,.4);
   const [file,caption]=allPhotoList[(n-1)%allPhotoList.length];
@@ -275,14 +284,16 @@ function streamPhotos(){
     if(!inside||d>FAR){ unload(f); return; }
     if(d>NEAR) return;
     f.want=true;
-    if(f.loaded||f.loading||busy>=2) return; /* صورتين في المرة برك */
+    if(f.loaded||f.loading||f.failed||busy>=2) return; /* صورتين في المرة برك */
     f.loading=true; busy++;
-    loadSmall(f.file,MAXPX,(t,r)=>{
+    loadSmall(f.file,MAXPX,(t,r,found)=>{
+      f.file=found;
       f.loading=false;
       if(!f.want){ t.dispose(); return; }
       if(r>2.3/2.9) f.art.scale.y=(2.3/r)/2.9; else f.art.scale.x=(2.9*r)/2.3;
       f.mat.map=t; f.mat.needsUpdate=true; f.loaded=true;
-    },()=>{ f.loading=false; f.group.visible=false; });
+    },()=>{ f.loading=false; f.failed=true; /* الإطار يبقى ويقول شكون الصورة لي ناقصة */
+      f.mat.map=canvasTex(256,320,c=>{ c.fillStyle='#12474a'; c.fillRect(0,0,256,320); c.fillStyle='#ffe3a8'; c.textAlign='center'; c.font='bold 26px Tajawal,sans-serif'; c.fillText('ما لقيتش الصورة',128,140); c.fillText(f.file,128,190); }); f.mat.needsUpdate=true; });
   });
 }
 
@@ -346,7 +357,14 @@ for(let row=0;row<4;row++) for(let i=0;i<=20;i++){
   ball(party,.09,c,x,y,z,true); if(i%2===0) glow(party,c,.9,x,y,z);
 }
 /* ---------- 16 ببالونات ذهبية على حيط القاعة ---------- */
-const age=new THREE.Group(); age.position.set(0,2.5,-123.35); age.scale.setScalar(1.7); party.add(age);
+function sign(text,w,h,y,z){
+  const t=canvasTex(1024,Math.round(1024*h/w),c=>{ const H=c.canvas.height; c.font='bold '+Math.round(H*.62)+"px 'Aref Ruqaa',Tajawal,serif"; c.textAlign='center'; c.textBaseline='middle'; c.direction=/[\u0600-\u06ff]/.test(text)?'rtl':'ltr';
+    c.shadowColor='#ff5d8f'; c.shadowBlur=24; c.fillStyle='#ffe3a8'; c.fillText(text,512,H/2,990); });
+  return add(party,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,fog:false}),0,y,z);
+}
+sign('Happy Birthday',9,1.7,7.9,-123.2);
+const backSign=sign('تقدري ترجعي 🚪',4,1,5.2,-94.85); backSign.rotation.y=Math.PI; backSign.visible=false;
+const age=new THREE.Group(); age.position.set(0,1.8,-123.35); age.scale.setScalar(1.7); party.add(age);
 {
   const gold=new THREE.MeshPhongMaterial({color:0xffc83d,emissive:0x6b4a00,specular:0xffffff,shininess:90});
   const geo=new THREE.SphereGeometry(.27,18,14);
@@ -509,22 +527,42 @@ function suit(p,color,shirt,lapel,tie){
   [1.22,1.08].forEach(y=>ball(p,.022,lapel,0,y,.27,true));
   ball(p,.045,0xc4182f,.17,1.56,.27); /* وردة */
 }
-/* chikor: بدلة سوداء وشعر مسرح للوراء */
+/* chikor: بدلة سوداء، رقبة وياقة، وشعر ناعم ممشوط على جهة */
 const youssef=person(0x16161b,false,'Chikor',scene);
 suit(youssef,0x16161b,0xfdfbf6,0x34343d,0x9c1531);
 {
-  /* قَصّة عصرية: حجم مرفوع من القدام ومسرّح على جنب، وجوانب قصيرة */
-  youssef.children.forEach(o=>{ const q=o.geometry&&o.geometry.parameters; if(q&&q.radius===.29&&q.thetaLength) o.rotation.x=-.72; });
-  const hm=c=>new THREE.MeshPhongMaterial({color:c,specular:0x5a3c2a,shininess:45});
-  const tones=[hm(0x1c120d),hm(0x261811),hm(0x2e1d14)];
-  const geo=new THREE.SphereGeometry(1,12,10);
-  for(let i=-4;i<=4;i++){
-    const x=i*.043, e=Math.abs(i)/4, lift=(1-e*e)*(i>0?.085:.065);
-    const c=new THREE.CatmullRomCurve3([V(x,2.29-e*.05,.21-e*.07),V(x+.025,2.355+lift-e*.02,.19-e*.05),V(x+.05,2.375+lift*.6-e*.04,.03),V(x+.02,2.34-e*.05,-.13),V(x*.8,2.23-e*.03,-.23)]);
-    for(let k=0;k<=14;k++){ const t=k/14, r=.04*(1-.55*t), o=add(youssef,geo,tones[(i+4)%3]); o.position.copy(c.getPoint(t)); o.scale.set(r,r*.85,r*1.35); o.lookAt(c.getPoint(Math.min(1,t+.05)).add(youssef.position)); }
+  youssef.children.forEach(o=>{ const q=o.geometry&&o.geometry.parameters; if(!q) return;
+    if(q.radius===.11&&q.tube) o.visible=false;          /* الحلقة لي كانت في الرقبة */
+    if(q.radius===.29&&q.thetaLength) o.visible=false;   /* الشعر القديم */
+    if(q.radius===.075&&q.tube){ o.scale.set(.85,.55,1); o.position.y=1.978; } /* ابتسامة هادئة */
+  });
+  const skin=0xf0c3a4;
+  cyl(youssef,.08,.092,.16,skin,0,1.83,0);
+  [-1,1].forEach(k=>ball(youssef,.05,skin,k*.268,2.065,0).scale.set(.45,1.05,.75)); /* الوذنين */
+  [-1,1].forEach(k=>{ const sh=new THREE.Shape(); sh.moveTo(0,1.765); sh.lineTo(k*.125,1.81); sh.lineTo(k*.1,1.735); sh.lineTo(0,1.765);
+    add(youssef,new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0xfdfbf6,side:THREE.DoubleSide}),0,0,.31); });
+
+  /* الشعر: قطعة وحدة ملساء فوق الراس، خط الشعر نظيف */
+  const NU=144, NV=48, pos=[], col=[], idx=[];
+  const line=[[0,50],[30,52],[50,60],[65,70],[78,86],[88,87],[100,82],[115,95],[135,114],[180,124]]; /* زاوية: حد الشعر */
+  const edgeAt=a=>{ let k=1; while(k<line.length-1&&a>line[k][0]) k++; const [a0,v0]=line[k-1],[a1,v1]=line[k]; return (v0+(v1-v0)*(a-a0)/(a1-a0))*Math.PI/180; };
+  const limit=a=>{ let sum=0; for(let d=-9;d<=9;d+=3) sum+=edgeAt(Math.abs(a+d)); return sum/7; }; /* تنعيم خط الشعر */
+  const base=new THREE.Color(0x1d120d);
+  for(let v=0;v<=NV;v++) for(let u=0;u<=NU;u++){
+    const phi=u/NU*Math.PI*2-Math.PI, t=v/NV, th=t*limit(Math.abs(phi)*180/Math.PI);
+    const x=Math.sin(th)*Math.sin(phi), y=Math.cos(th), z=Math.sin(th)*Math.cos(phi);
+    const edge=Math.min(1,(1-t)/.16), top=Math.exp(-th*th/.75);
+    const front=Math.exp(-((x+.12)*(x+.12)*5+(y-.78)*(y-.78)*14+(z-.6)*(z-.6)*5));
+    const comb=Math.sin((x*.9+z*.38+y*.25)*48);
+    const r=.268+edge*(.016+.026*top*(1-.25*x)+.038*front+.0022*comb*top);
+    pos.push(x*r,y*r,z*r);
+    const k=1+.13*comb*top+.25*front; col.push(base.r*k,base.g*k,base.b*k);
   }
-  const fade=new THREE.MeshPhongMaterial({color:0x17100e,transparent:true,opacity:.6});
-  [-1,1].forEach(k=>{ add(youssef,new THREE.SphereGeometry(.035,12,10),fade,k*.255,2.13,.04).scale.set(.35,2,1.1); });
+  for(let v=0;v<NV;v++) for(let u=0;u<NU;u++){ const a=v*(NU+1)+u, b=a+NU+1; idx.push(a,b,a+1, b,b+1,a+1); }
+  const geo=new THREE.BufferGeometry(); geo.setIndex(idx);
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); geo.computeVertexNormals();
+  add(youssef,geo,new THREE.MeshPhongMaterial({vertexColors:true,specular:0x2a201a,shininess:28,side:THREE.DoubleSide}),0,2.08,0);
 }
 const handGlow=glow(youssef.userData.arms[1],0xffd966,.75,0,-.7,0);
 const envelope=makeEnvelope(youssef);
@@ -597,7 +635,7 @@ function celebrate(n){ for(let i=0;i<n;i++) fwTimers.push(setTimeout(()=>firewor
 /* ---------- اسمها بالنجوم + صورها تدور ---------- */
 let nameStars, ring;
 function finale(){
-  setPhase('finale'); say(''); age.visible=false; /* باش يبان اسمها بالنجوم */
+  setPhase('finale'); say(''); backSign.visible=true; age.visible=false; /* باش يبان اسمها بالنجوم */
   const c=document.createElement('canvas'); c.width=420;c.height=180; const g=c.getContext('2d');
   g.font="bold 120px 'Aref Ruqaa',serif"; g.textAlign='center'; g.textBaseline='middle'; g.direction='rtl'; g.fillStyle='#fff'; g.fillText('رحاب',210,90);
   const d=g.getImageData(0,0,420,180).data, end=[], start=[];
@@ -616,7 +654,7 @@ function finale(){
 /* ---------- الحالة ---------- */
 let phase='gate', yaw=0, pitch=.12, joy={x:0,y:0}, keys={}, nearFrame=null, clockPhase=0, holding=false, holdP=0;
 let friendIdx=0, friendStage='', stepT=0, lightsOn=false;
-const places={museum:'✨ ذكرياتنا',ready:'✨ ذكرياتنا',hand:'',dark:'🌑 …',party:'🎉 الحفل',candles:'🎂 الشموع',giving:'💌 رسالتي',friends:'🤍 أصحابك',finale:'✦ ليلتك'};
+const places={museum:'✨ ذكرياتنا',ready:'✨ ذكرياتنا',hand:'',dark:'🌑 …',party:'🎉 الحفل',candles:'🎂 الشموع',giving:'💌 رسالتي',friends:'🤍 friends',finale:'✦ ليلتك'};
 const say=t=>$('#hint').textContent=t;
 function setPhase(p){ phase=p; clockPhase=0; $('#place').textContent=places[p]||''; }
 const anyModal=()=>[...document.querySelectorAll('.modal')].some(m=>!m.hidden);
@@ -671,7 +709,7 @@ function blow(c){
   c.lit=false; c.flame.visible=c.halo.visible=false; noise(.35,0,.3,500);
   const left=candles.filter(c=>c.lit).length;
   if(left){ say(`باقي ${left} 🕯️`); return; }
-  say('تمنّي أمنية… 🤍'); birthdaySong(); applause(); celebrate(8);
+  say('بصحتك زين… 🤍'); birthdaySong(); applause(); celebrate(8);
   setPhase('giving'); $('#stick').hidden=true; rihab.visible=true; rihab.position.set(0,0,STAGE+shiftZ); rihab.rotation.y=Math.PI; walk(rihab,false); youssef.position.set(-5,0,-107+shiftZ); youssef.visible=true;
 }
 
@@ -701,7 +739,7 @@ let typing=0;
 function typeLetter(text){
   const el=$('#letterBody'), parts=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter().segment(text)].map(x=>x.segment):Array.from(text);
   let i=0; clearInterval(typing); el.textContent=''; el.scrollTop=0;
-  typing=setInterval(()=>{ el.textContent+=parts[i++]||''; el.scrollTop=el.scrollHeight; if(i>=parts.length) clearInterval(typing); },35);
+  typing=setInterval(()=>{ const low=el.scrollHeight-el.scrollTop-el.clientHeight<30; el.textContent+=parts[i++]||''; if(low) el.scrollTop=el.scrollHeight; if(i>=parts.length) clearInterval(typing); },35);
   el.onclick=()=>{ clearInterval(typing); el.textContent=text; };
 }
 function showLetter(to,btn){ $('#letter .to').textContent=to; $('#letterClose').textContent=btn; $('#letter').hidden=false; hot.hidden=true; }
@@ -789,8 +827,8 @@ function update(dt){
     const near=rihab.position.distanceTo(youssef.position)<4;
     youssef.userData.arms[1].rotation.x=near?-1.15:0;
     handGlow.scale.setScalar(.7+Math.sin(T*5)*.2);
-    if(near&&phase==='museum'){ setPhase('ready'); say('حطّي يدك على يدي… وخليها 🤍'); }
-    if(!near&&phase==='ready'){ setPhase('museum'); say('Chikor يستنى فيك…'); }
+    if(near&&phase==='museum'){ setPhase('ready'); say('جيبي يدك 🤍'); }
+    if(!near&&phase==='ready'){ setPhase('museum'); say('Chikor ني نقارع فيك'); }
     let best=null,bd=3.8;
     for(const f of frames){ if(!f.group.visible)continue; const d=Math.hypot(rihab.position.x-f.x,rihab.position.z-f.z); if(d<bd){bd=d;best=f;} }
     if(near)best=null;
@@ -816,7 +854,7 @@ function update(dt){
     if(zLocal<-72&&zLocal>-73) say('متخافيش قاع رانا خايفين');
     if(!moving){
       holdArms(false); youssef.userData.arms[1].rotation.z=0; setPhase('dark'); rihab.position.x=0; yaw=0; pitch=.1;
-      say('هنا نخليك… كمّلي وحدك 🕹️'); $('#stick').hidden=false; $('#dark').style.opacity=.55;
+      say('هنا نخليك… كملي وحدك '); $('#stick').hidden=false; $('#dark').style.opacity=.55;
     }
   } else if(phase==='dark'){
     youssef.position.x+=(1.8-youssef.position.x)*.05; youssef.rotation.y=-Math.PI/2; walk(youssef,false);
@@ -853,13 +891,13 @@ function update(dt){
       setPhase('candles');
       $('#stick').hidden=true;
       playMusic(2);
-      say('تمنّي أمنية وطفي الشموع 🕯️'); 
+      say(' طفي الشموع 🕯️'); 
     }
     if(phase==='giving'){
       _spotV.set(0,0,rihab.position.z-1.4);
       if(clockPhase>1.5&&goTo(youssef,_spotV,dt)){
         look2(youssef,rihab.position.x,rihab.position.z);
-        if(!envelope.visible){ envelope.visible=true; say('خذي الرسالة من يدي 💌'); }
+        if(!envelope.visible){ envelope.visible=true; say('هاكي 💌'); }
         youssef.userData.arms.forEach(a=>a.rotation.x=-1.2);
       }
     }
@@ -986,7 +1024,7 @@ function halfWidth(z){
   return z>Z0-1?2.1:4.6;
 }
 function goBack(){
-  setPhase('back'); $('#end').hidden=true; $('#stick').hidden=false; say(''); $('#dark').style.opacity=0;
+  setPhase('back'); $('#end').classList.add('back'); $('#stick').hidden=false; say(''); $('#dark').style.opacity=0;
   museum.visible=house.visible=party.visible=true; voidDoor.visible=false;
   hemi.intensity=.85; lamp.intensity=.7; scene.background.set(0x06181c); scene.fog.color.set(0x06181c); scene.fog.density=.014;
   yaw=Math.PI; pitch=.12;
@@ -1023,7 +1061,7 @@ loop();
 try{ bgm1.currentTime=+sessionStorage.getItem('t')||0; }catch(e){}
 /* إذا الهاتف ما خلاش الصوت يبدا وحدو، لمسة وحدة تبدا كلشي */
 bgm1.play().then(start).catch(()=>{
-  const gate=$('#gate'); gate.querySelector('p').textContent='المسي الشاشة باش تبدا 🎶';
+  const gate=$('#gate'); gate.querySelector('p').textContent='tochi likron bch tbda 🎶';
   gate.addEventListener('click',()=>{
     start();
     bgm2.muted=true; bgm2.play().then(()=>{ if(phase==='museum'){ bgm2.pause(); bgm2.currentTime=0; } }).catch(()=>{}).finally(()=>{ bgm2.muted=false; });
