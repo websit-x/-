@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#06181c">
 <title>✦ عالم رحاب ✦</title>
@@ -106,6 +108,7 @@ W vraiment tstahli kter mn hak 🙌 psk fina ga3 nti li konti wa9fa m3ana ga3 w 
     { name:'anes',       color:0xf3f3ee, female:false, message:"Weeee rihabooo😁 j'espère que tu vas bien nchlh , w bghit ngholk bli fi had nhar zadt afdl haja f denya w li hya ntiya 🥹❤️\nBon anniversaire mon amour 💘 w 3o9oba l 100ans inch'alleh w ntmnalk lkhir w nchlh twsli win rki baghya w th99i holmk 💖🙈 w rby ytwllna fi omrk w ykhlik lina psq bla bik mn9douch n3icho ayayaya😔❤️ ay vrai nbghik w nmout alik w n3chk fik g3 chkyn w nty l3mour w lkdba w aynya w nty klch 😍🫶 aya je t'aime blbn ba3ooooo🫠✨️" },
     { name:'israa',      color:0xb15fa8, female:true,  message:"Joyeux anniversaire ma princesse Rihabouuu  À tes 100 ans inchallah  Rabi ykhalik liya w ytwal fi 3omrek w rabi yhafdek men wlad lhram w yfarhek Nchallah ta vie sera aussi belle que ton cœur Je veux que tu saches que je t’aime énormément et que je n’oublierai jamais tous les beaux moments qu’on a passés ensemble l’année dernière. Nos fous rires nos délires et tous ces souvenirs me manquent tellement Tu es une personne précieuse pour moi et je te souhaite tout le bonheur du monde Profite de ta journée ma belle tu mérites le meilleur Je t’aime forttt 🥹💋💋💋💋💋💋tu me manque vraiment 🫀🫀🫶🏻🫶🏻" },
     { name:'israa khti', color:0x2fa58e, female:true,  tag:'✨حطاب مقسم الشمس ✨', message:"Wiii rihab 5tiii chaba 🥹bghit ngolk bali ta7ya nti ana vri nbghik🙂‍↕️ Malgré ndalo ndabzo Mais nti ajmal w afdal 7aja sratli f7yati wlah marani nzid 3liha wsm7ili ila kach nhar z3afti mni mais ana vri nmooooooot 3lik lmohim joyeux anniversaire, mon amour 3o9oba l100 3am nchalh thali fi ro7k 💋✨️🎀" },
+    { name:'alaa',       color:0xe0a526, female:true,  message:"مازال ما كتبت" },
     { name:'ouissal',    color:0xe57a9b, female:true,  message:"Happy 16th Birthday to my sweetest girl! 🎀💗 I hope your 16th year is filled with endless happiness, beautiful memories, laughter, and everything your heart wishes for. You deserve all the love and beautiful things in this world. I'm so lucky to have you in my life. Stay happy, keep shining, and never stop being the lovely person you are. Love you so much! 🥹💕🌷🦢✨" },
     { name:'selssabil',  color:0x8a6fd1, female:true,  message:"Heloooo soo i don’t know haw express it ,bonn joyeux et heureux anniversaire ma fleur ma princesse toi qui possèdes le cœur le plus pur au monde je n’ai jamais connu bnadam aussi pure que toi tu mérite tout ce qui est bon et précieux f danya nchalh cette année tani nkamalha gae nchaof fi  kamartk (maghadch ngolk kraht 😭),and i love uu soooooo much, Iyi ki dogdun💕🫶🏻🫶🏻" }
   ]
@@ -534,6 +537,13 @@ const friends=CONFIG.friends.map((f,i)=>{
         if(z>.15&&y<2.27) continue; /* الوجه يبقى باين */
         ball(g,.078,0x2a1a12,x,y,z-.025); } }
   }
+  if(f.name==='alaa'){ /* فستان ذهبي، حزام أسود، ذيل حصان ووردة */
+    add(g,new THREE.TorusGeometry(.27,.04,8,32),mat(0x17101c),0,1.37,0).rotation.x=Math.PI/2;
+    add(g,new THREE.TorusGeometry(.45,.035,8,40),mat(0xfff1d6),0,.66,0).rotation.x=Math.PI/2;
+    ball(g,.13,0x2a161a,0,2.2,-.3); ball(g,.12,0x2a161a,0,1.95,-.36).scale.set(.8,2,.8);
+    [0,1,2,3,4].forEach(k=>ball(g,.045,0xffffff,.2+Math.cos(k*1.257)*.055,2.3+Math.sin(k*1.257)*.055,.13));
+    ball(g,.035,0xff5d8f,.2,2.3,.17);
+  }
   return g;
 });
 const crowd=Array.from({length:14},(_,i)=>{
@@ -848,7 +858,12 @@ function update(dt){
     }
     if(phase==='friends'||phase==='finale'){ /* يوسف يبقى بعيد ويشوف فيها */
       youssef.userData.arms.forEach(a=>a.rotation.x=0);
-      if(goTo(youssef,V(-4.2,0,-114+shiftZ),dt)) look2(youssef,rihab.position.x,rihab.position.z);
+      const anes=friends[0], h=anes.userData.home;
+      const there=goTo(youssef,V(h.x+.62,0,h.z+shiftZ),dt);
+      const together=there&&(phase==='finale'||friendIdx>0)&&anes.position.distanceTo(h)<.3;
+      if(there) look2(youssef,rihab.position.x,rihab.position.z);
+      youssef.userData.arms[0].rotation.set(together?.25:0,0,together?-1.3:0); /* يدو على كتف أنس */
+      youssef.children.find(c=>c.isSprite).position.y=there?3.1:2.7; /* باش الأسماء ما يتغطاوش */
     }
     const rx=rihab.position.x, rzL=rihab.position.z-shiftZ; /* مكانها داخل القاعة */
     if(phase==='friends'){
@@ -999,9 +1014,17 @@ function loop(now=0){
 loop();
 /* دخلنا من صفحة المدخل: نبدأ مباشرة، ونكمل الموسيقى من نفس اللحظة */
 try{ bgm1.currentTime=+sessionStorage.getItem('t')||0; }catch(e){}
-start();
-addEventListener('pointerdown',()=>{ try{ ac&&ac.resume(); }catch(e){} if(phase==='museum'||phase==='ready') playMusic(1); const el=document.documentElement; if(el.requestFullscreen&&!document.fullscreenElement) el.requestFullscreen().catch(()=>{}); },{once:true,capture:true});
+/* إذا الهاتف ما خلاش الصوت يبدا وحدو، لمسة وحدة تبدا كلشي */
+bgm1.play().then(start).catch(()=>{
+  const gate=$('#gate'); gate.querySelector('p').textContent='المسي الشاشة باش تبدا 🎶';
+  gate.addEventListener('click',()=>{
+    start();
+    bgm2.muted=true; bgm2.play().then(()=>{ if(phase==='museum'){ bgm2.pause(); bgm2.currentTime=0; } }).catch(()=>{}).finally(()=>{ bgm2.muted=false; });
+  },{once:true});
+});
+addEventListener('pointerdown',()=>{ try{ ac&&ac.resume(); }catch(e){} if(phase==='museum'||phase==='ready') playMusic(1); const el=document.documentElement; if(el.requestFullscreen&&!document.fullscreenElement) el.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{}); },{once:true,capture:true});
 addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); checkRotate(); });
+addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),300));
 })();
 </script>
 </body>
